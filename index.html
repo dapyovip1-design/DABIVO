@@ -330,7 +330,9 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   window.DABIVO_SUPABASE=client;
   window.DABIVO_AUTH={user:null,profile:null,ready:false};
+  let authRevision=0;
   async function applySession(session){
+    const revision=++authRevision;
     const user=session?.user||null;
     let profile=null;
     if(user){
@@ -338,6 +340,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
       if(error) console.warn('Profile load:',error.message);
       profile=data||null;
     }
+    // Ignore late profile responses from a previous account/session.
+    if(revision!==authRevision)return;
     window.DABIVO_AUTH={user,profile,ready:true};
     window.dispatchEvent(new CustomEvent('dabivo-auth-change',{detail:window.DABIVO_AUTH}));
   }
@@ -779,7 +783,7 @@ window.DABIVO_CORE = (() => {
     }catch(err){msg.textContent='تعذر حفظ الملف الشخصي: '+(err?.message||'خطأ غير معروف')}
     finally{saveBtn.disabled=false;saveBtn.textContent='حفظ التغييرات'}
    };
-   $('logout').onclick=async()=>{await window.DABIVO_SUPABASE?.auth.signOut();db.session=null;db.users=[];authForm('login')};
+   $('logout').onclick=async()=>{const out=await window.DABIVO_SUPABASE?.auth.signOut();if(out?.error){$('profileMsg').textContent='تعذر تسجيل الخروج: '+out.error.message;return}db.session=null;db.users=[];window.DABIVO_AUTH={user:null,profile:null,ready:true};window.dispatchEvent(new Event('dabivo-auth-change'));authForm('login')};
   }
  }
 
@@ -855,11 +859,17 @@ window.DABIVO_CORE = (() => {
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const statusLabel=s=>({pending:'قيد المراجعة',published:'مقبول ومنشور',approved:'مقبول',rejected:'مرفوض',قيد_المراجعة:'قيد المراجعة'}[s]||s||'غير محدد');
  const status=s=>`<span class="dev-status ${['published','approved','مقبول'].includes(s)?'approved':['rejected','مرفوض'].includes(s)?'rejected':''}">${esc(statusLabel(s))}</span>`;
- let tab='dashboard',busy=false,remote={request:null,apps:[],versions:[],users:0,error:''};
+ let tab='dashboard',busy=false,remote={ownerId:null,request:null,apps:[],versions:[],users:0,error:''};
  const msg=(id,t,bad=true)=>{const el=document.getElementById(id);if(el){el.style.color=bad?'#ff9aa9':'#7ef5b8';el.textContent=t}};
  async function loadRemote(){
-  const client=sb(),u=user(); if(!client||!u){remote.error='سجّل الدخول أولًا.';return}
-  remote.error='';
+  const client=sb();
+  if(!client){remote={ownerId:null,request:null,apps:[],versions:[],error:'خدمة الحسابات غير متاحة.'};return}
+  // Read the authenticated Supabase identity directly; never trust cached/local account data.
+  const {data:authData,error:authError}=await client.auth.getUser();
+  const u=authData?.user||null;
+  if(authError||!u){remote={ownerId:null,request:null,apps:[],versions:[],error:'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.'};return}
+  // Clear all previous-account data before any network request for the new account.
+  remote={ownerId:u.id,request:null,apps:[],versions:[],users:0,error:''};
   const rq=await client.from('developer_applications').select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);
   if(rq.error)remote.error='تعذر قراءة طلب المطورين: '+rq.error.message; else remote.request=rq.data?.[0]||null;
   let aq=client.from('apps').select('*').order('created_at',{ascending:false});
@@ -877,6 +887,8 @@ window.DABIVO_CORE = (() => {
  }
  function versionsFor(app){return (remote.versions||[]).filter(v=>v.app_id===app.id)}
  function render(){
+  const currentId=user()?.id||null;
+  if(remote.ownerId!==currentId){remote={ownerId:currentId,request:null,apps:[],versions:[],error:''};}
   const names=[['dashboard','لوحة المطور'],['apply','طلب الانضمام كمطور'],['upload','رفع تطبيق أو لعبة'],['manage','إدارة التطبيقات والإصدارات'],['reviews','حالة المراجعة']];if(isAdmin())names.push(['admin','لوحة الإدارة']);if(tab==='admin'&&!isAdmin())tab='dashboard';
   let content='';
   if(remote.error)content+=`<div class="warning" style="margin-bottom:14px">${esc(remote.error)}</div>`;
