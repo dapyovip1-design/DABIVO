@@ -283,19 +283,19 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   <div class="quick browse-grid">
     <article role="button" tabindex="0" data-jump="apps"><i>📱</i><div><strong data-ar="التطبيقات" data-en="Apps">التطبيقات</strong><small data-ar="أدوات وتواصل وترفيه" data-en="Tools, social and media">أدوات وتواصل وترفيه</small></div></article>
     <article role="button" tabindex="0" data-jump="games"><i>🎮</i><div><strong data-ar="الألعاب" data-en="Games">الألعاب</strong><small data-ar="أكشن وألغاز ورياضة" data-en="Action, puzzle and sports">أكشن وألغاز ورياضة</small></div></article>
-    <article role="button" tabindex="0" data-jump="top"><i>🔥</i><div><strong data-ar="الأكثر تحميلًا" data-en="Top downloads">الأكثر تحميلًا</strong><small data-ar="الأكثر شعبية بين الزوار" data-en="Popular with visitors">الأكثر شعبية بين الزوار</small></div></article>
+    
     <article role="button" tabindex="0" data-jump="new"><i>✨</i><div><strong data-ar="وصل حديثًا" data-en="Recently added">وصل حديثًا</strong><small data-ar="أحدث الإضافات للمتجر" data-en="Latest additions">أحدث الإضافات للمتجر</small></div></article>
   </div>
 </section>
 
-<section class="section"><div class="head"><div><h2 id="title">تطبيقات وألعاب مقترحة</h2><p id="subtitle">اكتشف اختياراتنا لك</p><small id="resultCount" style="display:block;color:#65cfff;margin-top:5px">14 عناصر</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="sort" aria-label="ترتيب النتائج" style="background:#101a2b;color:#dceaff;border:1px solid #263750;border-radius:10px;padding:8px"><option value="featured">الترتيب المقترح</option><option value="rating">الأعلى تقييمًا</option><option value="name">الاسم</option><option value="newest">الأحدث</option></select><button class="outline" id="reset">عرض الكل</button></div></div>
+<section class="section"><div class="head"><div><h2 id="title">تطبيقات وألعاب مقترحة</h2><p id="subtitle">اكتشف اختياراتنا لك</p><small id="resultCount" style="display:block;color:#65cfff;margin-top:5px">0 عناصر</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="sort" aria-label="ترتيب النتائج" style="background:#101a2b;color:#dceaff;border:1px solid #263750;border-radius:10px;padding:8px"><option value="featured">الترتيب المقترح</option><option value="rating">الأعلى تقييمًا</option><option value="name">الاسم</option><option value="newest">الأحدث</option></select><button class="outline" id="reset">عرض الكل</button></div></div>
 <div class="cards" id="cards"></div><div class="empty" id="empty">مفيش نتائج مطابقة للبحث حاليًا.</div>
 </section>
 
 <section class="section">
   <div class="head"><div><h2 data-ar="أسئلة شائعة" data-en="Frequently asked questions">أسئلة شائعة</h2><p data-ar="إجابات سريعة عن متجر DABIVO." data-en="Quick answers about DABIVO.">إجابات سريعة عن متجر DABIVO.</p></div></div>
   <div class="faq">
-    <details><summary data-ar="كيف يتم نشر تطبيق جديد؟" data-en="How is a new app published?">كيف يتم نشر تطبيق جديد؟</summary><p data-ar="يقوم المطوّر برفع ملف APK فقط عبر بوابة المطورين، ثم يراجعه المدير ويفحصه قبل الموافقة عليه ليظهر فورًا في المتجر." data-en="Developers upload APK/AAB via the portal, and admins inspect and approve it to appear live in the store.">يقوم المطوّر برفع ملف APK أو AAB عبر بوابة المطورين، ثم يراجعه المدير ويفحصه قبل الموافقة عليه ليظهر فورًا في المتجر.</p></details>
+    <details><summary data-ar="كيف يتم نشر تطبيق جديد؟" data-en="How is a new app published?">كيف يتم نشر تطبيق جديد؟</summary><p data-ar="يرفع المطوّر ملف APK مع أيقونة و4 أو 8 صور حقيقية، ثم يخضع التطبيق للفحص والمراجعة قبل نشره." data-en="Developers upload APK/AAB via the portal, and admins inspect and approve it to appear live in the store.">يرفع المطوّر ملف APK مع أيقونة و4 أو 8 صور حقيقية، ثم يخضع التطبيق للفحص والمراجعة قبل نشره.</p></details>
     <details><summary data-ar="هل أحتاج إلى حساب للتنزيل؟" data-en="Do I need an account to download?">هل أحتاج إلى حساب للتنزيل؟</summary><p data-ar="التصفح متاح للجميع، ويتطلب تنزيل التطبيقات تسجيل الدخول إلى حسابك." data-en="Browsing is open to everyone. Sign in to download apps.">التصفح متاح للجميع، وتسجيل الدخول يتيح لك تنزيل التطبيقات وحفظها في سجل التنزيلات وإضافة المفضلة والتقييمات.</p></details>
   </div>
 </section>
@@ -335,168 +335,6 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     if(error) console.error('Auth session:',error.message);
     return applySession(data?.session||null);
   }).catch(console.error);
-})();
-</script>
-
-<!-- Shared Storage & IndexedDB Helper -->
-<script>
-window.DABIVO_CORE = (() => {
-  const DB_NAME = 'DABIVO_Developer_Files';
-  const STORE_NAME = 'packages';
-  const DEV_KEY = 'dabivo_developer_portal_v1';
-  const ACC_KEY = 'dabivo_v8_data';
-
-  function savePackageBlob(file) {
-    return new Promise((resolve, reject) => {
-      const fileId = 'pkg_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-          req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        }
-      };
-      req.onerror = () => reject(req.error || new Error('تعذر فتح قاعدة بيانات الملفات.'));
-      req.onsuccess = () => {
-        const db = req.result;
-        let tx;
-        try {
-          tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put({
-            id: fileId,
-            name: file.name,
-            type: file.type || 'application/vnd.android.package-archive',
-            size: file.size,
-            blob: file,
-            storedAt: new Date().toISOString()
-          });
-        } catch (err) {
-          db.close();
-          reject(err);
-          return;
-        }
-        tx.oncomplete = () => { db.close(); resolve(fileId); };
-        tx.onerror = () => { const e = tx.error; db.close(); reject(e || new Error('فشل حفظ الملف')); };
-      };
-    });
-  }
-
-  function downloadPackageById(fileId, fallbackName) {
-    return new Promise((resolve, reject) => {
-      if (!fileId) {
-        reject(new Error('لا يوجد معرف ملف مرتبط بهذا الإصدار.'));
-        return;
-      }
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-          req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        }
-      };
-      req.onerror = () => reject(new Error('تعذر الوصول إلى مخزن الملفات.'));
-      req.onsuccess = () => {
-        const db = req.result;
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const getReq = tx.objectStore(STORE_NAME).get(fileId);
-        getReq.onsuccess = () => {
-          db.close();
-          const record = getReq.result;
-          if (!record || !record.blob) {
-            reject(new Error('الملف غير موجود في التخزين المحلي لهذا المتصفح.'));
-            return;
-          }
-          const url = URL.createObjectURL(record.blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = record.name || fallbackName || 'app.apk';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 15000);
-          resolve(record);
-        };
-        getReq.onerror = () => {
-          db.close();
-          reject(new Error('حدث خطأ أثناء قراءة الملف.'));
-        };
-      };
-    });
-  }
-
-  function getDevState() {
-    try {
-      const v = JSON.parse(localStorage.getItem(DEV_KEY) || 'null');
-      if (v && typeof v === 'object') {
-        return {
-          request: v.request || null,
-          apps: Array.isArray(v.apps) ? v.apps : [],
-          reports: Array.isArray(v.reports) ? v.reports : [],
-          bannedDevelopers: Array.isArray(v.bannedDevelopers) ? v.bannedDevelopers : [],
-          bannedApps: Array.isArray(v.bannedApps) ? v.bannedApps : []
-        };
-      }
-    } catch (e) {}
-    return { request: null, apps: [], reports: [], bannedDevelopers: [], bannedApps: [] };
-  }
-
-  function getApprovedStoreApps() {
-    const state = getDevState();
-    const bannedDevs = state.bannedDevelopers.map(e => String(e).toLowerCase());
-    return state.apps
-      .map((app, index) => ({ app, index }))
-      .filter(({ app, index }) => {
-        if (app.status !== 'مقبول') return false;
-        if (state.bannedApps.includes(index)) return false;
-        const devEmail = String(app.developerEmail || state.request?.email || '').toLowerCase();
-        if (devEmail && bannedDevs.includes(devEmail)) return false;
-        return true;
-      })
-      .map(({ app, index }) => {
-        const versions = Array.isArray(app.versions) ? app.versions : [];
-        const latest = versions[versions.length - 1] || {};
-        const isGame = app.type === 'لعبة';
-        const rawCat = String(app.category || '').toLowerCase();
-        let catSlug = isGame ? 'action' : 'tools';
-        if (rawCat.includes('اجتماع') || rawCat.includes('تواصل')) catSlug = 'social';
-        else if (rawCat.includes('ترفيه') || rawCat.includes('وسائط') || rawCat.includes('صوت')) catSlug = 'entertainment';
-        else if (rawCat.includes('ألغاز') || rawCat.includes('لغز') || rawCat.includes('ذكاء')) catSlug = 'puzzle';
-        else if (rawCat.includes('رياض') || rawCat.includes('كرة')) catSlug = 'sports';
-        else if (rawCat.includes('أكشن') || rawCat.includes('مغامر') || rawCat.includes('سباق')) catSlug = 'action';
-        else if (rawCat.includes('أدوات') || rawCat.includes('إنتاج')) catSlug = 'tools';
-
-        const slug = 'dev-app-' + (app.id || index) + '-' + String(app.name || 'app').trim().toLowerCase().replace(/\s+/g, '-');
-        const addedNum = (app.date || '2026-12-12').slice(0, 10).replace(/-/g, '');
-        return {
-          slug,
-          devAppIndex: index,
-          isPublishedDevApp: true,
-          fileId: latest.fileId || app.fileId || '',
-          fileName: latest.fileName || (app.name + '.apk'),
-          name: app.name,
-          type: isGame ? 'games' : 'apps',
-          cat: catSlug,
-          category: app.category || (isGame ? 'لعبة' : 'تطبيق'),
-          desc: app.description || '',
-          icon: isGame ? '🎮' : '📦',
-          iconClass: isGame ? 'appicon purple' : 'appicon green',
-          size: latest.fileSize || '—',
-          version: latest.version || '1.0.0',
-          dev: app.developerName || state.request?.developer || 'مطور مستقل',
-          downloads: Number(app.downloads || 0),
-          rating: '★ 5.0',
-          added: addedNum,
-          versions
-        };
-      });
-  }
-
-  return {
-    DEV_KEY,
-    ACC_KEY,
-    savePackageBlob,
-    downloadPackageById,
-    getDevState,
-    getApprovedStoreApps
-  };
 })();
 </script>
 
@@ -929,6 +767,9 @@ window.DABIVO_CORE = (() => {
     card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'"><img src="'+esc(app.icon_url)+'" alt=""></div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating">لا توجد تقييمات بعد</div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
     host.prepend(card);
    }
+   const total=host.querySelectorAll('.app').length;
+   const empty=document.getElementById('empty');if(empty)empty.style.display=total?'none':'block';
+   const count=document.getElementById('resultCount');if(count)count.textContent=total+' عناصر';
   }catch(err){console.error('DABIVO secure catalog:',err);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
