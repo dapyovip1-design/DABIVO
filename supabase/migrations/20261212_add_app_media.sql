@@ -22,5 +22,7 @@ BEGIN
   END IF;
 END $$;
 
+NOTIFY pgrst, 'reload schema';
+
 COMMENT ON COLUMN public.apps.icon_url IS 'Public URL of the developer-uploaded app icon stored in app-images.';
 COMMENT ON COLUMN public.apps.screenshots IS 'JSON array containing 0, 4, or 8 public screenshot URLs stored in app-images.';
