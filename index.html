@@ -624,7 +624,9 @@ window.DABIVO_CORE = (() => {
     added:c.dataset.added||'20260101',
     isPublishedDevApp:isPub,
     fileId:c.dataset.fileId||'',
-    fileName:c.dataset.fileName||''
+    fileName:c.dataset.fileName||'',
+    versionId:c.dataset.versionId||'',
+    isRemoteApp:c.dataset.remoteApp==='1'
    };
   });
  }
@@ -654,14 +656,13 @@ window.DABIVO_CORE = (() => {
   if(!a)return;
   showRoute('detail');
   setNav(a.type);
-  const downloadBtnLabel = a.isPublishedDevApp && a.fileId
-    ? `⬇ تنزيل الملف (${esc(a.fileName || 'APK')})`
-    : '⬇ تسجيل تنزيل تجريبي';
-  const disclaimerHtml = a.isPublishedDevApp && a.fileId
-    ? `<p class="warning" style="background:#113328;border-color:#247358;color:#9df5c8">هذا التطبيق معتمد ومنشور من بوابة المطورين. الضغط على زر التنزيل سيقوم بتنزيل ملف <b>${esc(a.fileName)}</b> مباشرة على جهازك.</p>`
-    : `<p class="warning">هذا عنصر تجريبي للعرض فقط، ولا يتوفر له ملف تنزيل حقيقي حتى يتم ربط كتالوج التطبيقات بخدمة Supabase.</p>`;
+  const hasSecureFile = Boolean(a.isRemoteApp && a.versionId);
+  const downloadBtnLabel = hasSecureFile ? `⬇ تنزيل الملف (${esc(a.fileName || 'APK')})` : '⬇ التنزيل غير متاح';
+  const disclaimerHtml = hasSecureFile
+    ? `<p class="warning" style="background:#113328;border-color:#247358;color:#9df5c8">هذا الإصدار اجتاز فحص الأمان والتحقق من التوقيع. يتم إنشاء رابط تنزيل مؤقت وآمن عند الضغط على الزر.</p>`
+    : `<p class="warning">لا يتوفر لهذا العنصر ملف تنزيل منشور ومتحقق منه حاليًا.</p>`;
 
-  root.innerHTML=`<div class="route-tools"><button class="back-link" id="detailBack">← العودة إلى ${a.type==='apps'?'التطبيقات':'الألعاب'}</button><span class="crumb" data-home>الرئيسية</span></div><article class="detail-page active"><div class="detail-cover"><div><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${esc(a.icon)}</div><div><div class="tag">DABIVO STORE · ANDROID</div><h1>${esc(a.name)}</h1><small>${esc(a.category)} · ${esc(a.dev)}</small><div class="rating">${esc(a.rating)}</div></div></div><p>${esc(a.desc)}</p><div class="detail-actions"><button class="primary" id="recordDownload" data-download="${esc(a.slug)}" data-file-id="${esc(a.fileId)}" data-file-name="${esc(a.fileName)}">${downloadBtnLabel}</button><button class="back-link" id="detailFavorite" data-fav="${esc(a.slug)}">♡ إضافة للمفضلة</button><button class="back-link" id="shareDetail">مشاركة التفاصيل</button></div><div id="downloadStatusMsg" class="route-sub" style="margin-top:8px;color:#7ef5b8"></div></div><div class="cover-side"><div style="font-size:34px">${esc(a.icon)}</div><strong id="detailDownloadCounter">${a.downloads.toLocaleString('en-US')}</strong><small>عملية تنزيل</small><hr style="border-color:#263750"><span class="rating">${esc(a.rating)}</span></div></div><div class="detail-stats"><div class="detail-stat"><small>الإصدار</small><b>${esc(a.version)}</b></div><div class="detail-stat"><small>الحجم</small><b>${esc(a.size)}</b></div><div class="detail-stat"><small>المطوّر</small><b>${esc(a.dev)}</b></div><div class="detail-stat"><small>النظام</small><b>Android</b></div></div><section class="detail-section"><h2>لقطات الشاشة والمعاينة</h2><div class="shots"><div class="shot"><div class="shot-ui"><div class="ui-bar"></div><div class="ui-tile"></div><div class="ui-line"></div><div class="ui-line short"></div><div class="ui-tile" style="height:35px;background:linear-gradient(135deg,#8b72ff,#4c3aa8)"></div></div><div class="shot-label">الشاشة الرئيسية</div></div><div class="shot"><div class="shot-ui"><div class="ui-bar" style="width:75%"></div><div class="ui-line"></div><div class="ui-line"></div><div class="ui-tile" style="height:85px;background:linear-gradient(135deg,#35c99b,#087d69)"></div><div class="ui-line short"></div></div><div class="shot-label">استكشاف المحتوى</div></div><div class="shot"><div class="shot-ui"><div class="ui-bar" style="width:42%"></div><div class="ui-tile" style="height:105px;background:linear-gradient(135deg,#ffb24f,#d65d26)"></div><div class="ui-line"></div><div class="ui-line short"></div></div><div class="shot-label">الملف والإعدادات</div></div></div></section><section class="detail-section"><h2>حول ${esc(a.name)}</h2><div class="detail-description">${esc(a.desc)}</div></section><section class="detail-section"><h2>قيّم التطبيق</h2><div class="review-box"><p>شارك تقييمك وملاحظتك حول هذا التطبيق.</p><div class="rating-picker" data-rating-picker="${esc(a.slug)}"><button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button></div><textarea id="reviewText" placeholder="اكتب تعليقك (اختياري)..."></textarea><button class="primary" id="submitReview" data-review="${esc(a.slug)}">إرسال التقييم</button><div id="reviewFeedback" class="route-sub"></div></div></section>${disclaimerHtml}</article>`;
+  root.innerHTML=`<div class="route-tools"><button class="back-link" id="detailBack">← العودة إلى ${a.type==='apps'?'التطبيقات':'الألعاب'}</button><span class="crumb" data-home>الرئيسية</span></div><article class="detail-page active"><div class="detail-cover"><div><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${esc(a.icon)}</div><div><div class="tag">DABIVO STORE · ANDROID</div><h1>${esc(a.name)}</h1><small>${esc(a.category)} · ${esc(a.dev)}</small><div class="rating">${esc(a.rating)}</div></div></div><p>${esc(a.desc)}</p><div class="detail-actions"><button class="primary" id="recordDownload" data-download="${esc(a.slug)}" data-file-id="${esc(a.fileId)}" data-file-name="${esc(a.fileName)}" data-version-id="${esc(a.versionId)}" ${hasSecureFile?"":"disabled"}>${downloadBtnLabel}</button><button class="back-link" id="detailFavorite" data-fav="${esc(a.slug)}">♡ إضافة للمفضلة</button><button class="back-link" id="shareDetail">مشاركة التفاصيل</button></div><div id="downloadStatusMsg" class="route-sub" style="margin-top:8px;color:#7ef5b8"></div></div><div class="cover-side"><div style="font-size:34px">${esc(a.icon)}</div><strong id="detailDownloadCounter">${a.downloads.toLocaleString('en-US')}</strong><small>عملية تنزيل</small><hr style="border-color:#263750"><span class="rating">${esc(a.rating)}</span></div></div><div class="detail-stats"><div class="detail-stat"><small>الإصدار</small><b>${esc(a.version)}</b></div><div class="detail-stat"><small>الحجم</small><b>${esc(a.size)}</b></div><div class="detail-stat"><small>المطوّر</small><b>${esc(a.dev)}</b></div><div class="detail-stat"><small>النظام</small><b>Android</b></div></div><section class="detail-section"><h2>لقطات الشاشة والمعاينة</h2><div class="shots"><div class="shot"><div class="shot-ui"><div class="ui-bar"></div><div class="ui-tile"></div><div class="ui-line"></div><div class="ui-line short"></div><div class="ui-tile" style="height:35px;background:linear-gradient(135deg,#8b72ff,#4c3aa8)"></div></div><div class="shot-label">الشاشة الرئيسية</div></div><div class="shot"><div class="shot-ui"><div class="ui-bar" style="width:75%"></div><div class="ui-line"></div><div class="ui-line"></div><div class="ui-tile" style="height:85px;background:linear-gradient(135deg,#35c99b,#087d69)"></div><div class="ui-line short"></div></div><div class="shot-label">استكشاف المحتوى</div></div><div class="shot"><div class="shot-ui"><div class="ui-bar" style="width:42%"></div><div class="ui-tile" style="height:105px;background:linear-gradient(135deg,#ffb24f,#d65d26)"></div><div class="ui-line"></div><div class="ui-line short"></div></div><div class="shot-label">الملف والإعدادات</div></div></div></section><section class="detail-section"><h2>حول ${esc(a.name)}</h2><div class="detail-description">${esc(a.desc)}</div></section><section class="detail-section"><h2>قيّم التطبيق</h2><div class="review-box"><p>شارك تقييمك وملاحظتك حول هذا التطبيق.</p><div class="rating-picker" data-rating-picker="${esc(a.slug)}"><button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button></div><textarea id="reviewText" placeholder="اكتب تعليقك (اختياري)..."></textarea><button class="primary" id="submitReview" data-review="${esc(a.slug)}">إرسال التقييم</button><div id="reviewFeedback" class="route-sub"></div></div></section>${disclaimerHtml}</article>`;
   root.querySelector('#detailBack').onclick=()=>listing(a.type);
   root.querySelector('[data-home]').onclick=showHome;
   root.querySelector('#shareDetail').onclick=()=>{
@@ -798,43 +799,28 @@ window.DABIVO_CORE = (() => {
    e.preventDefault();e.stopPropagation();
    if(!signed()){authForm('login');return}
    const slug=dl.dataset.download;
-   const fileId=dl.dataset.fileId;
+   const versionId=dl.dataset.versionId;
    const fileName=dl.dataset.fileName;
    const a=appInfo(slug);
    const statusEl=document.getElementById('downloadStatusMsg');
-
-   if(fileId){
-    dl.disabled=true;
-    const origText=dl.textContent;
-    dl.textContent='جارٍ تجهيز الملف للتنزيل...';
-    try{
-     await window.DABIVO_CORE.downloadPackageById(fileId, fileName);
-     db.downloads.push({email:db.session,slug,name:a?.name||slug,date:new Date().toISOString()});
-     save();
-     const devState=window.DABIVO_CORE.getDevState();
-     const targetApp=devState.apps.find(x=>String(x.name||'').trim().toLowerCase()===(a?.name||'').trim().toLowerCase());
-     if(targetApp){
-      targetApp.downloads=(Number(targetApp.downloads)||0)+1;
-      localStorage.setItem(window.DABIVO_CORE.DEV_KEY,JSON.stringify(devState));
-      window.dispatchEvent(new Event('dabivo-store-updated'));
-      const counterEl=document.getElementById('detailDownloadCounter');
-      if(counterEl)counterEl.textContent=targetApp.downloads.toLocaleString('en-US');
-     }
-     dl.textContent='✓ بدأ تنزيل الملف';
-     if(statusEl)statusEl.textContent=`تم بدء تنزيل ${fileName} وحفظه في سجل تنزيلاتك.`;
-    }catch(err){
-     dl.textContent=origText;
-     if(statusEl){statusEl.style.color='#ff9aa9';statusEl.textContent='تعذر تنزيل الملف: '+(err?.message||'خطأ غير معروف')}
-    }finally{
-     dl.disabled=false;
-    }
-   }else{
-    if(a){
-     db.downloads.push({email:db.session,slug:a.slug,name:a.name,date:new Date().toISOString()});
-     save();
-     dl.textContent='✓ أضيف إلى سجل التنزيلات';
-    }
-   }
+   if(!versionId){if(statusEl){statusEl.style.color='#ffcc80';statusEl.textContent='لا يوجد إصدار منشور آمن لهذا العنصر.'}return;}
+   dl.disabled=true;
+   const origText=dl.textContent;
+   dl.textContent='جارٍ التحقق وتجهيز رابط التنزيل...';
+   try{
+    const client=window.DABIVO_SUPABASE;
+    if(!client)throw new Error('خدمة المتجر غير متاحة.');
+    const result=await client.functions.invoke('secure-app-download',{body:{version_id:versionId}});
+    if(result.error)throw result.error;
+    const data=result.data;
+    if(!data?.success||!data?.download_url)throw new Error(data?.error||'تعذر إنشاء رابط التنزيل الآمن.');
+    const link=document.createElement('a');link.href=data.download_url;link.download=fileName||'application.apk';link.rel='noopener';
+    document.body.appendChild(link);link.click();link.remove();
+    db.downloads.push({email:db.session,slug,name:a?.name||slug,date:new Date().toISOString()});save();
+    dl.textContent='✓ تم تجهيز التنزيل';
+    if(statusEl)statusEl.textContent='تم التحقق من الإصدار وبدء التنزيل. رابط التنزيل صالح لمدة دقيقتين.';
+   }catch(err){dl.textContent=origText;if(statusEl){statusEl.style.color='#ff9aa9';statusEl.textContent='تعذر التنزيل: '+(err?.message||'خطأ غير معروف')}}
+   finally{dl.disabled=false;}
    return;
   }
 
@@ -915,6 +901,40 @@ window.DABIVO_CORE = (() => {
  btn.addEventListener('click',()=>openPortal('dashboard'));
  adminBtn?.addEventListener('click',()=>openPortal('admin'));
  function syncAdmin(){if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'}syncAdmin();window.addEventListener('dabivo-auth-change',syncAdmin);
+})();
+</script>
+
+<!-- Secure Supabase public app catalog -->
+<script>
+(()=>{
+ const client=window.DABIVO_SUPABASE,host=document.getElementById('cards');
+ if(!client||!host)return;
+ const esc=(v)=>String(v??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function loadSecureCatalog(){
+  try{
+   const appsResult=await client.from('apps').select('id,name,app_type,category,description,status,created_at').eq('status','published').order('created_at',{ascending:false});
+   if(appsResult.error)throw appsResult.error;
+   const apps=appsResult.data||[];if(!apps.length)return;
+   const ids=apps.map((a)=>a.id);
+   const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).eq('scan_status','clean').eq('signature_status','valid').order('created_at',{ascending:false});
+   if(versionsResult.error)throw versionsResult.error;
+   const newest=new Map();
+   for(const v of (versionsResult.data||[])){if(!newest.has(v.app_id))newest.set(v.app_id,v);}
+   for(const app of apps){
+    const v=newest.get(app.id);
+    if(!v||host.querySelector('[data-remote-app="1"][data-app-id="'+CSS.escape(app.id)+'"]'))continue;
+    const game=app.app_type==='game',icon=game?'🎮':'📦',category=app.category||(game?'لعبة':'تطبيق');
+    const card=document.createElement('article');card.className='app';
+    card.dataset.remoteApp='1';card.dataset.appId=app.id;card.dataset.type=game?'games':'apps';card.dataset.cat=game?'action':'tools';
+    card.dataset.name='supabase-'+app.id;card.dataset.version=v.version_name||v.version||'1.0.0';card.dataset.developer='DABIVO Developer';
+    card.dataset.downloads='0';card.dataset.versionId=v.id;card.dataset.fileName=v.file_name||((app.name||'app')+'.apk');
+    card.dataset.added=(app.created_at||'').slice(0,10).replace(/-/g,'');
+    card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'">'+icon+'</div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating">★ 5.0</div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
+    host.prepend(card);
+   }
+  }catch(err){console.error('DABIVO secure catalog:',err);}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
 })();
 </script>
 
