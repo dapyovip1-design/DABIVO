@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="DABIVO - اكتشف أفضل تطبيقات وألعاب Android في مكان واحد.">
+<title>DABIVO | متجر التطبيقات والألعاب</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#080d18;--surface:#101a2b;--surface2:#15243b;--line:#263750;--text:#f4f7ff;--muted:#9aabc4;--blue:#2675ff;--cyan:#43c8ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 82% -10%,#1a4b8838,transparent 40%),var(--bg);color:var(--text);font-family:Cairo,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+
+/* Header & Navigation */
+header{position:sticky;top:0;z-index:10;background:#080d18eF;backdrop-filter:blur(16px);border-bottom:1px solid #263750}
+.bar{height:72px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font-size:25px;font-weight:900;letter-spacing:.4px}
+.brand b{color:var(--cyan)}
+.mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#46d3ff,#1761eb);box-shadow:0 8px 25px #1761eb55;font-size:23px}
+nav{display:flex;align-items:center;gap:5px;flex:1}
+nav button,.lang,.menu{border:1px solid transparent;background:transparent;color:var(--muted);padding:9px 12px;border-radius:11px;font-weight:700}
+nav button.active,nav button:hover{background:#172b49;color:white}
+.lang,.menu{border-color:var(--line);color:white;background:var(--surface)}
+.menu{display:none}
+
+/* Hero Section */
+.hero{margin:32px 0 24px;padding:40px;border:1px solid #2b65b45c;border-radius:25px;background:linear-gradient(110deg,#112a50,#101c30 65%,#10386a);position:relative;overflow:hidden}
+.hero:after{content:"D";position:absolute;left:5%;top:-90px;font-size:350px;font-weight:900;color:#6ccaff0b}
+.hero-content{position:relative;z-index:1;max-width:680px}
+.tag{color:#5ed2ff;font-weight:800;font-size:13px}
+.hero h1{font-size:clamp(28px,4vw,43px);line-height:1.4;margin:8px 0}
+.hero p{color:#b9c9e1;line-height:1.9;margin:0 0 20px}
+.search{display:flex;gap:9px;max-width:580px}
+.search input{flex:1;min-width:0;padding:13px 16px;border-radius:12px;border:1px solid #36547e;background:#081426;color:white;outline:none}
+.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #2675ff26}
+.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#3298ff,#1859e7);color:white;padding:12px 22px;font-weight:800}
+.primary:disabled{opacity:.6;cursor:not-allowed}
+
+/* Quick Cards & Sections */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:22px 0 32px}
+.quick article{display:flex;align-items:center;gap:12px;padding:15px;background:linear-gradient(145deg,#14243b,#0e1828);border:1px solid var(--line);border-radius:16px}
+.quick i{font-style:normal;width:44px;height:44px;display:grid;place-items:center;background:#1b3c6a;border-radius:13px;font-size:21px}
+.quick strong{display:block;font-size:14px}
+.quick small{color:var(--muted);font-size:11px}
+.section{margin:32px 0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.head h2{margin:0;font-size:21px}
+.head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.outline{border:1px solid var(--line);border-radius:10px;padding:8px 13px;color:#8ccaff;background:transparent;font-weight:700}
+
+/* Categories & Store Cards */
+.categories{display:flex;gap:9px;overflow:auto;padding-bottom:7px}
+.cat{white-space:nowrap;border:1px solid var(--line);border-radius:25px;padding:8px 16px;background:var(--surface);color:#bdcbe0;font-weight:700}
+.cat.active,.cat:hover{background:#1b5fca;border-color:#347fe9;color:white}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.app{padding:15px;background:linear-gradient(155deg,#132139,#0e1726);border:1px solid var(--line);border-radius:17px;transition:.2s;min-width:0}
+.app:hover{transform:translateY(-4px);border-color:#357de7;box-shadow:0 14px 32px #0005}
+.apphead{display:flex;align-items:center;gap:11px}
+.appicon{width:56px;height:56px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:25px;background:linear-gradient(145deg,#287fff,#173d8d)}
+.purple{background:linear-gradient(145deg,#a17aff,#5739b5)}
+.green{background:linear-gradient(145deg,#39d9a4,#087d69)}
+.orange{background:linear-gradient(145deg,#ffb24f,#d65d26)}
+.pink{background:linear-gradient(145deg,#ff76bc,#a82c71)}
+.app h3{margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app small{color:var(--muted);font-size:11px}
+.rating{color:#ffc85c;font-size:12px;margin-top:4px}
+.desc{min-height:43px;color:#afbed2;font-size:11px;line-height:1.8;margin:12px 0}
+.bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;gap:6px}
+.size{font-size:10px;color:#8fa2bf}
+.details{border:0;background:#1c65d6;color:white;border-radius:9px;padding:7px 12px;font-size:11px;font-weight:800}
+.details:hover{background:#287fff}
+
+/* Banners, FAQ & Footer */
+.banner{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:22px 25px;border:1px solid #2469c34a;border-radius:18px;background:linear-gradient(100deg,#10294c,#111c2d)}
+.banner h3{margin:0 0 4px}
+.banner p{margin:0;color:var(--muted);font-size:12px}
+.rocket{font-size:34px}
+.empty{display:none;text-align:center;padding:25px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#8798b1;font-size:12px}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.foot strong{color:white;font-size:17px}
+.warning{margin:15px 0;padding:11px;border-radius:10px;background:#302817;border:1px solid #6a5428;color:#f1d798;font-size:11px;line-height:1.8}
+
+.faq{display:grid;gap:10px}
+.faq details{background:#111e31;border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+.faq summary{cursor:pointer;font-weight:800;font-size:13px}
+.faq details p{color:var(--muted);font-size:12px;line-height:1.9;margin:10px 0 0}
+.browse-grid article{cursor:pointer;transition:.2s}
+.browse-grid article:hover,.browse-grid article:focus{border-color:#3986f5;transform:translateY(-2px);outline:none}
+.page-note{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin:12px 0;background:#0d1b2e;border:1px solid var(--line);border-radius:12px;color:#9fb4d1;font-size:11px}
+
+/* Independent Pages & Detail Views */
+.route-page{display:none;min-height:55vh;margin:24px 0 48px}
+.route-page.active{display:block}
+.route-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
+.crumb{color:#7fcaff;font-size:12px;font-weight:700;cursor:pointer}
+.route-title{margin:0;font-size:22px}
+.route-sub{color:var(--muted);font-size:12px;margin:3px 0 0}
+.route-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.route-card{padding:15px;background:linear-gradient(155deg,#132139,#0e1726);border:1px solid var(--line);border-radius:17px;min-width:0}
+.route-card .apphead{display:flex;align-items:center;gap:11px}
+.route-card h3{margin:0;font-size:14px}
+.route-card p{color:#afbed2;font-size:11px;line-height:1.8;min-height:42px}
+.route-card .meta{display:flex;justify-content:space-between;color:#91a6c4;font-size:10px;border-top:1px solid var(--line);padding-top:9px}
+.detail-page{display:none}
+.detail-page.active{display:block}
+.detail-cover{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:22px;align-items:center;padding:25px;border:1px solid #2b65b45c;border-radius:22px;background:linear-gradient(110deg,#112a50,#101c30 65%,#10386a)}
+.detail-cover .appicon{width:92px;height:92px;font-size:42px;border-radius:23px}
+.detail-cover h1{margin:0;font-size:30px}
+.detail-cover p{color:#c2d0e4;line-height:1.9}
+.detail-cover .cover-side{background:#0a1729;border:1px solid #36547e;border-radius:17px;padding:15px;text-align:center}
+.detail-cover .cover-side strong{display:block;font-size:25px;color:#63ceff}
+.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.detail-stat{padding:13px;background:#111e31;border:1px solid var(--line);border-radius:12px}
+.detail-stat small{display:block;color:#91a6c4}
+.detail-stat b{display:block;margin-top:4px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.shot{min-height:235px;border-radius:16px;border:1px solid #35547c;background:linear-gradient(155deg,#18365d,#0b1423);padding:13px;overflow:hidden;position:relative}
+.shot:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,#48c9ff33,transparent 45%)}
+.shot-ui{position:relative;z-index:1;border-radius:12px;background:#f3f7ff;color:#15243b;height:205px;padding:13px;box-shadow:0 10px 30px #0005}
+.shot-ui .ui-bar{height:9px;width:55%;background:#c5d4e9;border-radius:9px;margin-bottom:12px}
+.shot-ui .ui-tile{height:65px;border-radius:9px;background:linear-gradient(135deg,#287fff,#43c8ff);margin:9px 0}
+.shot-ui .ui-line{height:7px;background:#d9e2ef;border-radius:8px;margin:8px 0;width:88%}
+.shot-ui .ui-line.short{width:54%}
+.shot-label{color:#c4d8f2;font-size:11px;margin:9px 2px 0;position:relative;z-index:1}
+.detail-section{margin:24px 0}
+.detail-section h2{font-size:19px}
+.detail-description{color:#b9c7da;line-height:2;background:#111e31;border:1px solid var(--line);padding:18px;border-radius:14px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.back-link{border:1px solid var(--line);background:#101a2b;color:#b8d9ff;border-radius:10px;padding:9px 14px;font-weight:700}
+.back-link:hover{border-color:#43c8ff;color:#fff}
+.route-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+
+/* Accounts, Favorites & Reviews */
+.account-trigger{border:1px solid #31527b;background:#102440;color:#eaf5ff;border-radius:11px;padding:9px 13px;font-weight:800;white-space:nowrap}
+.user-card-actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+.user-card-actions .details{flex:1;margin:0}
+.fav-btn{border:1px solid #385477;background:#10213a;color:#ff83b5;border-radius:9px;padding:7px 12px;font-size:19px;line-height:1}
+.account-panel{background:linear-gradient(155deg,#132139,#0e1726);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.account-field{display:grid;gap:6px;margin:10px 0}
+.account-field label{color:#a9bdd8;font-size:12px}
+.account-field input,.account-field textarea,.review-box textarea{width:100%;padding:11px 13px;border-radius:10px;border:1px solid #36547e;background:#081426;color:#fff;outline:none}
+.account-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.account-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#1c3c66;border:3px solid #3a8df5;display:grid;place-items:center;font-size:34px}
+.profile-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profile-head h2{margin:0}
+.account-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.account-tabs button{border:1px solid var(--line);background:#0c1b30;color:#c7d9f1;border-radius:10px;padding:9px 13px}
+.account-tabs button.active{background:#1c5fc0;color:#fff}
+.empty-state{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}
+.review-box{padding:16px;background:#111e31;border:1px solid var(--line);border-radius:14px}
+.review-box textarea{min-height:90px;margin:10px 0;resize:vertical}
+.rating-picker{display:flex;gap:7px}
+.rating-picker button{border:0;background:transparent;color:#60748e;font-size:28px;padding:0}
+.rating-picker button.selected{color:#ffc85c}
+.review-item{padding:12px 0;border-bottom:1px solid var(--line);color:#c4d2e6;font-size:12px}
+.review-item:last-child{border:0}
+
+/* Developer Portal & Admin Dashboard */
+.dev-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;margin:22px 0}
+.dev-side,.dev-main{background:#101d31;border:1px solid var(--line);border-radius:16px;padding:17px}
+.dev-side{display:flex;flex-direction:column;gap:8px;height:max-content}
+.dev-side button{background:#0b1728;border:1px solid var(--line);color:#c9d9ef;padding:11px;border-radius:10px;text-align:right}
+.dev-side button.active{background:#174b88;color:#fff;border-color:#287bd2}
+.dev-main h2{margin-top:0}
+.dev-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dev-stat{padding:15px;border:1px solid var(--line);border-radius:12px;background:#0b1728}
+.dev-stat b{display:block;font-size:24px;color:#7dc8ff}
+.dev-form{max-width:720px}
+.dev-form input,.dev-form select,.dev-form textarea{width:100%;padding:11px;border:1px solid #36547e;border-radius:10px;background:#081426;color:white}
+.dev-form textarea{min-height:90px}
+.dev-field{display:grid;gap:6px;margin:12px 0}
+.dev-field label{font-size:13px;color:#afc3df}
+.dev-app{padding:14px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#0b1728}
+.dev-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#4b3b16;color:#ffd77b;font-size:12px}
+.dev-status.approved{background:#123d2d;color:#8ff0bd}
+.dev-status.rejected{background:#4a2028;color:#ffabb4}
+.dev-notice{color:#ffda91;background:#342b19;padding:12px;border-radius:10px;font-size:12px;line-height:1.8;margin-top:14px}
+.admin-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0;padding:10px;background:#081426;border:1px solid #263750;border-radius:10px;font-size:12px}
+.admin-meta-grid div small{display:block;color:#8fa2bf;font-size:10px}
+.badge-published{display:inline-block;background:#144935;color:#7ef5b8;border:1px solid #257a59;font-size:10px;padding:2px 7px;border-radius:6px;margin-right:5px}
+
+/* Responsive Breakpoints */
+@media(max-width:900px){
+  .cards,.route-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav button{padding:8px;font-size:12px}
+  .detail-cover{grid-template-columns:1fr 160px}
+}
+@media(max-width:680px){
+  .wrap{width:calc(100% - 28px)}
+  .bar{height:65px;gap:10px}
+  .brand{font-size:21px}
+  .mark{width:38px;height:38px}
+  nav{display:none;position:absolute;top:65px;right:10px;left:10px;padding:10px;background:#101b2d;border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 30px #0008;flex-direction:column;align-items:stretch}
+  nav.open{display:flex}
+  nav button{text-align:right}
+  .menu{display:block}
+  .lang{margin-right:auto}
+  .hero{padding:26px 20px;margin-top:19px}
+  .hero:after{font-size:230px;top:-35px}
+  .hero p{font-size:12px}
+  .search{flex-direction:column}
+  .search .primary{width:100%}
+  .quick,.browse-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .quick article{padding:11px;gap:8px}
+  .quick i{width:38px;height:38px;font-size:18px}
+  .quick strong{font-size:12px}
+  .quick small{font-size:10px}
+  .cards,.route-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .app,.route-card{padding:11px}
+  .appicon{width:47px;height:47px;font-size:21px}
+  .app h3,.route-card h3{font-size:12px}
+  .desc{font-size:10px;min-height:55px}
+  .head h2{font-size:18px}
+  .banner{padding:17px}
+  .banner h3{font-size:15px}
+  .foot{flex-direction:column}
+  .detail-cover{grid-template-columns:1fr;padding:19px}
+  .detail-cover .cover-side{display:none}
+  .detail-cover h1{font-size:24px}
+  .detail-stats{grid-template-columns:repeat(2,1fr)}
+  .shots{grid-template-columns:1fr}
+  .shot{min-height:210px}
+  .shot-ui{height:180px}
+  .route-tools{align-items:flex-start}
+  .account-grid{grid-template-columns:1fr}
+  .account-trigger{padding:8px;font-size:11px}
+  .user-card-actions .details{font-size:11px}
+  .dev-wrap{grid-template-columns:1fr}
+  .dev-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dev-side button{text-align:center}
+  .dev-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:350px){
+  .cards,.route-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#"><span class="mark">D</span><span>DA<b>B</b>IVO</span></a>
+<nav id="nav">
+<button class="active" data-view="all" data-ar="الرئيسية" data-en="Home">الرئيسية</button>
+<button data-view="apps" data-ar="التطبيقات" data-en="Apps">التطبيقات</button>
+<button data-view="games" data-ar="الألعاب" data-en="Games">الألعاب</button>
+<button data-view="top" data-ar="الأكثر تحميلًا" data-en="Top downloads">الأكثر تحميلًا</button>
+<button data-view="new" data-ar="أحدث الإضافات" data-en="New releases">أحدث الإضافات</button>
+<button id="developerPortalBtn">بوابة المطورين</button>
+<button id="adminPortalBtn" style="display:none">🛡️ لوحة الإدارة</button>
+</nav><button class="lang" id="lang">EN</button><button class="account-trigger" id="accountTrigger">👤 حسابي</button><button class="menu" id="menu">☰</button>
+</div></header>
+
+<main class="wrap">
+<div class="page-note"><span data-ar="متجر DABIVO — تصفح التطبيقات والألعاب وحمّل الإصدارات المعتمدة." data-en="DABIVO Storefront — Browse apps & games and download approved releases.">متجر DABIVO — تصفح التطبيقات والألعاب وحمّل الإصدارات المعتمدة.</span><span>v17 Live Store</span></div>
+<section class="route-page" id="routePage" aria-live="polite"></section>
+
+<section class="hero"><div class="hero-content">
+<div class="tag" data-ar="اكتشف عالمًا من الإمكانيات" data-en="DISCOVER A WORLD OF POSSIBILITIES">اكتشف عالمًا من الإمكانيات</div>
+<h1 data-ar="كل تطبيقاتك وألعابك<br>في مكان واحد" data-en="Your apps and games<br>all in one place">كل تطبيقاتك وألعابك<br>في مكان واحد</h1>
+<p data-ar="اكتشف تطبيقات جديدة، واستمتع بألعابك المفضلة، واعثر بسهولة على ما تبحث عنه مع DABIVO." data-en="Discover new apps, enjoy your favorite games, and easily find what you're looking for with DABIVO.">اكتشف تطبيقات جديدة، واستمتع بألعابك المفضلة، واعثر بسهولة على ما تبحث عنه مع DABIVO.</p>
+<div class="search"><input id="query" type="search" placeholder="ابحث عن تطبيق أو لعبة..." aria-label="بحث"><button class="primary" id="search">بحث</button></div>
+</div></section>
+
+<section class="quick">
+<article><i>📱</i><div><strong data-ar="تطبيقات متنوعة" data-en="Apps for everyone">تطبيقات متنوعة</strong><small data-ar="اكتشف أدوات جديدة" data-en="Explore useful tools">اكتشف أدوات جديدة</small></div></article>
+<article><i>🎮</i><div><strong data-ar="ألعاب مميزة" data-en="Featured games">ألعاب مميزة</strong><small data-ar="مغامرات لا تنتهي" data-en="Endless adventures">مغامرات لا تنتهي</small></div></article>
+<article><i>⚡</i><div><strong data-ar="تصفح سريع" data-en="Fast browsing">تصفح سريع</strong><small data-ar="اعثر على ما تريد" data-en="Find what you need">اعثر على ما تريد</small></div></article>
+<article><i>🛡️</i><div><strong data-ar="مراجعة قبل النشر" data-en="Reviewed before publishing">مراجعة قبل النشر</strong><small data-ar="محتوى يخضع للمراجعة" data-en="Content moderation">محتوى يخضع للمراجعة</small></div></article>
+</section>
+
+<section class="section"><div class="head"><div><h2 data-ar="تصفح الأقسام" data-en="Browse categories">تصفح الأقسام</h2><p data-ar="اختار القسم المناسب ليك" data-en="Choose a category">اختار القسم المناسب ليك</p></div></div>
+<div class="categories" id="categories">
+<button class="cat active" data-cat="all">الكل</button><button class="cat" data-cat="social">اجتماعي</button><button class="cat" data-cat="tools">أدوات</button><button class="cat" data-cat="entertainment">ترفيه</button><button class="cat" data-cat="action">أكشن</button><button class="cat" data-cat="puzzle">ألغاز</button><button class="cat" data-cat="sports">رياضة</button>
+</div></section>
+
+<section class="section" id="browse">
+  <div class="head"><div><h2 data-ar="تصفح حسب النوع" data-en="Browse by type">تصفح حسب النوع</h2><p data-ar="اختار القسم للوصول للمحتوى المناسب." data-en="Choose a section to find what you need.">اختار القسم للوصول للمحتوى المناسب.</p></div></div>
+  <div class="quick browse-grid">
+    <article role="button" tabindex="0" data-jump="apps"><i>📱</i><div><strong data-ar="التطبيقات" data-en="Apps">التطبيقات</strong><small data-ar="أدوات وتواصل وترفيه" data-en="Tools, social and media">أدوات وتواصل وترفيه</small></div></article>
+    <article role="button" tabindex="0" data-jump="games"><i>🎮</i><div><strong data-ar="الألعاب" data-en="Games">الألعاب</strong><small data-ar="أكشن وألغاز ورياضة" data-en="Action, puzzle and sports">أكشن وألغاز ورياضة</small></div></article>
+    <article role="button" tabindex="0" data-jump="top"><i>🔥</i><div><strong data-ar="الأكثر تحميلًا" data-en="Top downloads">الأكثر تحميلًا</strong><small data-ar="الأكثر شعبية بين الزوار" data-en="Popular with visitors">الأكثر شعبية بين الزوار</small></div></article>
+    <article role="button" tabindex="0" data-jump="new"><i>✨</i><div><strong data-ar="وصل حديثًا" data-en="Recently added">وصل حديثًا</strong><small data-ar="أحدث الإضافات للمتجر" data-en="Latest additions">أحدث الإضافات للمتجر</small></div></article>
+  </div>
+</section>
+
+<section class="section"><div class="head"><div><h2 id="title">تطبيقات وألعاب مقترحة</h2><p id="subtitle">اكتشف اختياراتنا لك</p><small id="resultCount" style="display:block;color:#65cfff;margin-top:5px">14 عناصر</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="sort" aria-label="ترتيب النتائج" style="background:#101a2b;color:#dceaff;border:1px solid #263750;border-radius:10px;padding:8px"><option value="featured">الترتيب المقترح</option><option value="downloads">الأكثر تحميلًا</option><option value="rating">الأعلى تقييمًا</option><option value="name">الاسم</option><option value="newest">الأحدث</option></select><button class="outline" id="reset">عرض الكل</button></div></div>
+<div class="cards" id="cards">
+<article class="app" data-type="apps" data-cat="social" data-name="chatly" data-downloads="900" data-version="2.1.0" data-developer="Chatly Team"><div class="apphead"><div class="appicon">✉</div><div><h3>Chatly</h3><small>تواصل اجتماعي</small><div class="rating">★ 4.8</div></div></div><p class="desc">ابقَ على تواصل مع أصدقائك وشارك لحظاتك اليومية.</p><div class="bottom"><span class="size">32 MB · Android</span><button class="details" data-open="Chatly">التفاصيل</button></div></article>
+<article class="app" data-type="apps" data-cat="tools" data-name="file master" data-downloads="700" data-version="1.4.2" data-developer="File Master Labs"><div class="apphead"><div class="appicon green">▤</div><div><h3>File Master</h3><small>إدارة الملفات</small><div class="rating">★ 4.7</div></div></div><p class="desc">نظّم ملفاتك ومستنداتك في مكان واحد بسهولة.</p><div class="bottom"><span class="size">18 MB · Android</span><button class="details" data-open="File Master">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="action" data-name="shadow quest" data-downloads="1200" data-version="1.2.0" data-developer="Shadow Studio"><div class="apphead"><div class="appicon purple">⚔</div><div><h3>Shadow Quest</h3><small>أكشن ومغامرات</small><div class="rating">★ 4.9</div></div></div><p class="desc">انطلق في مغامرة مليئة بالتحديات والعوالم الغامضة.</p><div class="bottom"><span class="size">145 MB · Android</span><button class="details" data-open="Shadow Quest">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="puzzle" data-name="mind blocks" data-downloads="650" data-version="1.0.8" data-developer="Mind Blocks Team"><div class="apphead"><div class="appicon orange">◆</div><div><h3>Mind Blocks</h3><small>ألغاز وذكاء</small><div class="rating">★ 4.6</div></div></div><p class="desc">اختبر ذكاءك مع مجموعة من الألغاز الممتعة.</p><div class="bottom"><span class="size">76 MB · Android</span><button class="details" data-open="Mind Blocks">التفاصيل</button></div></article>
+<article class="app" data-type="apps" data-cat="entertainment" data-name="vidora" data-downloads="1100" data-version="3.0.1" data-developer="Vidora Media"><div class="apphead"><div class="appicon pink">▶</div><div><h3>Vidora</h3><small>ترفيه ووسائط</small><div class="rating">★ 4.5</div></div></div><p class="desc">استكشف محتوى الوسائط ونظّم قوائم المشاهدة.</p><div class="bottom"><span class="size">41 MB · Android</span><button class="details" data-open="Vidora">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="sports" data-name="street football" data-downloads="800" data-version="2.0.0" data-developer="Street Games"><div class="apphead"><div class="appicon green">⚽</div><div><h3>Street Football</h3><small>رياضة</small><div class="rating">★ 4.7</div></div></div><p class="desc">كوّن فريقك ونافس في مباريات كرة قدم سريعة.</p><div class="bottom"><span class="size">98 MB · Android</span><button class="details" data-open="Street Football">التفاصيل</button></div></article>
+<article class="app" data-type="apps" data-cat="tools" data-name="quick notes" data-downloads="500" data-version="1.3.0" data-developer="Quick Notes Studio"><div class="apphead"><div class="appicon orange">✎</div><div><h3>Quick Notes</h3><small>إنتاجية</small><div class="rating">★ 4.6</div></div></div><p class="desc">دوّن أفكارك وملاحظاتك ورتّب مهامك اليومية.</p><div class="bottom"><span class="size">12 MB · Android</span><button class="details" data-open="Quick Notes">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="action" data-name="neon racers" data-downloads="1000" data-version="1.1.0" data-developer="Neon Racing Lab"><div class="apphead"><div class="appicon">🏎</div><div><h3>Neon Racers</h3><small>سباق</small><div class="rating">★ 4.8</div></div></div><p class="desc">تسابق في مضامير مستقبلية وتحدَّ أصدقاءك.</p><div class="bottom"><span class="size">122 MB · Android</span><button class="details" data-open="Neon Racers">التفاصيل</button></div></article>
+<article class="app" data-type="apps" data-cat="social" data-name="snapwave" data-downloads="1500" data-version="4.2.0" data-developer="Snapwave Studio" data-added="20261208"><div class="apphead"><div class="appicon pink">◎</div><div><h3>Snapwave</h3><small>صور ومجتمع</small><div class="rating">★ 4.7</div></div></div><p class="desc">شارك الصور واللحظات وتابع المجتمعات التي تهمك.</p><div class="bottom"><span class="size">52 MB · Android</span><button class="details" data-open="Snapwave">التفاصيل</button></div></article>
+<article class="app" data-type="apps" data-cat="tools" data-name="secure vault" data-downloads="1300" data-version="2.3.1" data-developer="Vault Works" data-added="20261207"><div class="apphead"><div class="appicon green">🔐</div><div><h3>Secure Vault</h3><small>أمان وخصوصية</small><div class="rating">★ 4.9</div></div></div><p class="desc">نموذج لإدارة الملفات الخاصة وحمايتها بكلمة مرور.</p><div class="bottom"><span class="size">26 MB · Android</span><button class="details" data-open="Secure Vault">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="sports" data-name="hoop legends" data-downloads="950" data-version="1.5.0" data-developer="Hoop Lab" data-added="20261206"><div class="apphead"><div class="appicon orange">🏀</div><div><h3>Hoop Legends</h3><small>رياضة وكرة سلة</small><div class="rating">★ 4.6</div></div></div><p class="desc">خض مباريات كرة سلة سريعة وطور مهارات فريقك.</p><div class="bottom"><span class="size">118 MB · Android</span><button class="details" data-open="Hoop Legends">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="puzzle" data-name="color maze" data-downloads="720" data-version="1.0.4" data-developer="Bright Pixel" data-added="20261205"><div class="apphead"><div class="appicon purple">🧩</div><div><h3>Color Maze</h3><small>ألغاز وألوان</small><div class="rating">★ 4.5</div></div></div><p class="desc">حل المتاهات وتجاوز المراحل باستخدام التفكير والتركيز.</p><div class="bottom"><span class="size">64 MB · Android</span><button class="details" data-open="Color Maze">التفاصيل</button></div></article>
+<article class="app" data-type="apps" data-cat="entertainment" data-name="podwave" data-downloads="680" data-version="2.2.0" data-developer="Podwave Media" data-added="20261204"><div class="apphead"><div class="appicon">🎧</div><div><h3>Podwave</h3><small>صوتيات وبودكاست</small><div class="rating">★ 4.4</div></div></div><p class="desc">اكتشف برامج صوتية واحفظ حلقاتك المفضلة.</p><div class="bottom"><span class="size">35 MB · Android</span><button class="details" data-open="Podwave">التفاصيل</button></div></article>
+<article class="app" data-type="games" data-cat="action" data-name="sky raiders" data-downloads="620" data-version="1.1.2" data-developer="Skyforge Games" data-added="20261203"><div class="apphead"><div class="appicon pink">🚀</div><div><h3>Sky Raiders</h3><small>أكشن وطيران</small><div class="rating">★ 4.8</div></div></div><p class="desc">حلّق عبر مراحل مليئة بالتحديات في لعبة حركة خيالية.</p><div class="bottom"><span class="size">132 MB · Android</span><button class="details" data-open="Sky Raiders">التفاصيل</button></div></article>
+</div><div class="empty" id="empty">مفيش نتائج مطابقة للبحث حاليًا.</div>
+</section>
+
+<section class="section">
+  <div class="head"><div><h2 data-ar="أسئلة شائعة" data-en="Frequently asked questions">أسئلة شائعة</h2><p data-ar="إجابات سريعة عن متجر DABIVO." data-en="Quick answers about DABIVO.">إجابات سريعة عن متجر DABIVO.</p></div></div>
+  <div class="faq">
+    <details><summary data-ar="كيف يتم نشر تطبيق جديد؟" data-en="How is a new app published?">كيف يتم نشر تطبيق جديد؟</summary><p data-ar="يقوم المطوّر برفع ملف APK أو AAB عبر بوابة المطورين، ثم يراجعه المدير ويفحصه قبل الموافقة عليه ليظهر فورًا في المتجر." data-en="Developers upload APK/AAB via the portal, and admins inspect and approve it to appear live in the store.">يقوم المطوّر برفع ملف APK أو AAB عبر بوابة المطورين، ثم يراجعه المدير ويفحصه قبل الموافقة عليه ليظهر فورًا في المتجر.</p></details>
+    <details><summary data-ar="هل أحتاج إلى حساب للتنزيل؟" data-en="Do I need an account to download?">هل أحتاج إلى حساب للتنزيل؟</summary><p data-ar="التصفح متاح للجميع، وتسجيل الدخول يتيح لك تنزيل التطبيقات وحفظها في سجل التنزيلات وإضافة المفضلة والتقييمات." data-en="Browsing is open to all; signing in lets you download apps, track download history, save favorites, and post reviews.">التصفح متاح للجميع، وتسجيل الدخول يتيح لك تنزيل التطبيقات وحفظها في سجل التنزيلات وإضافة المفضلة والتقييمات.</p></details>
+  </div>
+</section>
+
+<section class="section"><div class="banner"><div><h3 data-ar="عندك تطبيق أو لعبة؟" data-en="Have an app or a game?">عندك تطبيق أو لعبة؟</h3><p data-ar="انضم كمطوّر وارفع تطبيقك ليتم فحصه ونشره في المتجر." data-en="Join as a developer and upload your app for review and publishing.">انضم كمطوّر وارفع تطبيقك ليتم فحصه ونشره في المتجر.</p></div><div class="rocket">🚀</div></div></section>
+</main>
+
+<footer><div class="wrap foot"><div><strong>DABIVO</strong><div data-ar="اكتشف تطبيقاتك المفضلة في مكان واحد." data-en="Discover your favorite apps in one place.">اكتشف تطبيقاتك المفضلة في مكان واحد.</div></div><div>© 2026 DABIVO · <span data-ar="جميع الحقوق محفوظة" data-en="All rights reserved">جميع الحقوق محفوظة</span></div></div></footer>
+
+<!-- Supabase client + authentication foundation -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+  const URL='https://livqlruetqjoxpoyaios.supabase.co';
+  const KEY='sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV';
+  if(!window.supabase?.createClient){console.error('Supabase SDK did not load');return;}
+  const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.DABIVO_SUPABASE=client;
+  window.DABIVO_AUTH={user:null,profile:null,ready:false};
+  async function applySession(session){
+    const user=session?.user||null;
+    let profile=null;
+    if(user){
+      const {data,error}=await client.from('profiles').select('id,display_name,avatar_url,role').eq('id',user.id).maybeSingle();
+      if(error) console.warn('Profile load:',error.message);
+      profile=data||null;
+    }
+    window.DABIVO_AUTH={user,profile,ready:true};
+    window.dispatchEvent(new CustomEvent('dabivo-auth-change',{detail:window.DABIVO_AUTH}));
+  }
+  client.auth.onAuthStateChange((_event,session)=>{applySession(session).catch(console.error)});
+  client.auth.getSession().then(({data,error})=>{
+    if(error) console.error('Auth session:',error.message);
+    return applySession(data?.session||null);
+  }).catch(console.error);
+})();
+</script>
+
+<!-- Shared Storage & IndexedDB Helper -->
+<script>
+window.DABIVO_CORE = (() => {
+  const DB_NAME = 'DABIVO_Developer_Files';
+  const STORE_NAME = 'packages';
+  const DEV_KEY = 'dabivo_developer_portal_v1';
+  const ACC_KEY = 'dabivo_v8_data';
+
+  function savePackageBlob(file) {
+    return new Promise((resolve, reject) => {
+      const fileId = 'pkg_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+          req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onerror = () => reject(req.error || new Error('تعذر فتح قاعدة بيانات الملفات.'));
+      req.onsuccess = () => {
+        const db = req.result;
+        let tx;
+        try {
+          tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({
+            id: fileId,
+            name: file.name,
+            type: file.type || 'application/vnd.android.package-archive',
+            size: file.size,
+            blob: file,
+            storedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          db.close();
+          reject(err);
+          return;
+        }
+        tx.oncomplete = () => { db.close(); resolve(fileId); };
+        tx.onerror = () => { const e = tx.error; db.close(); reject(e || new Error('فشل حفظ الملف')); };
+      };
+    });
+  }
+
+  function downloadPackageById(fileId, fallbackName) {
+    return new Promise((resolve, reject) => {
+      if (!fileId) {
+        reject(new Error('لا يوجد معرف ملف مرتبط بهذا الإصدار.'));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+          req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onerror = () => reject(new Error('تعذر الوصول إلى مخزن الملفات.'));
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const getReq = tx.objectStore(STORE_NAME).get(fileId);
+        getReq.onsuccess = () => {
+          db.close();
+          const record = getReq.result;
+          if (!record || !record.blob) {
+            reject(new Error('الملف غير موجود في التخزين المحلي لهذا المتصفح.'));
+            return;
+          }
+          const url = URL.createObjectURL(record.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = record.name || fallbackName || 'app.apk';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+          resolve(record);
+        };
+        getReq.onerror = () => {
+          db.close();
+          reject(new Error('حدث خطأ أثناء قراءة الملف.'));
+        };
+      };
+    });
+  }
+
+  function getDevState() {
+    try {
+      const v = JSON.parse(localStorage.getItem(DEV_KEY) || 'null');
+      if (v && typeof v === 'object') {
+        return {
+          request: v.request || null,
+          apps: Array.isArray(v.apps) ? v.apps : [],
+          reports: Array.isArray(v.reports) ? v.reports : [],
+          bannedDevelopers: Array.isArray(v.bannedDevelopers) ? v.bannedDevelopers : [],
+          bannedApps: Array.isArray(v.bannedApps) ? v.bannedApps : []
+        };
+      }
+    } catch (e) {}
+    return { request: null, apps: [], reports: [], bannedDevelopers: [], bannedApps: [] };
+  }
+
+  function getApprovedStoreApps() {
+    const state = getDevState();
+    const bannedDevs = state.bannedDevelopers.map(e => String(e).toLowerCase());
+    return state.apps
+      .map((app, index) => ({ app, index }))
+      .filter(({ app, index }) => {
+        if (app.status !== 'مقبول') return false;
+        if (state.bannedApps.includes(index)) return false;
+        const devEmail = String(app.developerEmail || state.request?.email || '').toLowerCase();
+        if (devEmail && bannedDevs.includes(devEmail)) return false;
+        return true;
+      })
+      .map(({ app, index }) => {
+        const versions = Array.isArray(app.versions) ? app.versions : [];
+        const latest = versions[versions.length - 1] || {};
+        const isGame = app.type === 'لعبة';
+        const rawCat = String(app.category || '').toLowerCase();
+        let catSlug = isGame ? 'action' : 'tools';
+        if (rawCat.includes('اجتماع') || rawCat.includes('تواصل')) catSlug = 'social';
+        else if (rawCat.includes('ترفيه') || rawCat.includes('وسائط') || rawCat.includes('صوت')) catSlug = 'entertainment';
+        else if (rawCat.includes('ألغاز') || rawCat.includes('لغز') || rawCat.includes('ذكاء')) catSlug = 'puzzle';
+        else if (rawCat.includes('رياض') || rawCat.includes('كرة')) catSlug = 'sports';
+        else if (rawCat.includes('أكشن') || rawCat.includes('مغامر') || rawCat.includes('سباق')) catSlug = 'action';
+        else if (rawCat.includes('أدوات') || rawCat.includes('إنتاج')) catSlug = 'tools';
+
+        const slug = 'dev-app-' + (app.id || index) + '-' + String(app.name || 'app').trim().toLowerCase().replace(/\s+/g, '-');
+        const addedNum = (app.date || '2026-12-12').slice(0, 10).replace(/-/g, '');
+        return {
+          slug,
+          devAppIndex: index,
+          isPublishedDevApp: true,
+          fileId: latest.fileId || app.fileId || '',
+          fileName: latest.fileName || (app.name + '.apk'),
+          name: app.name,
+          type: isGame ? 'games' : 'apps',
+          cat: catSlug,
+          category: app.category || (isGame ? 'لعبة' : 'تطبيق'),
+          desc: app.description || '',
+          icon: isGame ? '🎮' : '📦',
+          iconClass: isGame ? 'appicon purple' : 'appicon green',
+          size: latest.fileSize || '—',
+          version: latest.version || '1.0.0',
+          dev: app.developerName || state.request?.developer || 'مطور مستقل',
+          downloads: Number(app.downloads || 0),
+          rating: '★ 5.0',
+          added: addedNum,
+          versions
+        };
+      });
+  }
+
+  return {
+    DEV_KEY,
+    ACC_KEY,
+    savePackageBlob,
+    downloadPackageById,
+    getDevState,
+    getApprovedStoreApps
+  };
+})();
+</script>
+
+<!-- Home Filter, Language & Approved Apps Sync -->
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ let lang='ar';
+ const cardsContainer=$('cards');
+
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+ function syncPublishedCardsToHome(){
+  if(!cardsContainer)return;
+  cardsContainer.querySelectorAll('.app[data-published-dev="1"]').forEach(el=>el.remove());
+  const approved=window.DABIVO_CORE.getApprovedStoreApps();
+  let favs=[];
+  try{favs=JSON.parse(localStorage.getItem(window.DABIVO_CORE.ACC_KEY)||'{}').favorites||[]}catch(e){}
+
+  approved.forEach(a=>{
+   const art=document.createElement('article');
+   art.className='app';
+   art.dataset.publishedDev='1';
+   art.dataset.type=a.type;
+   art.dataset.cat=a.cat;
+   art.dataset.name=a.slug;
+   art.dataset.downloads=String(a.downloads);
+   art.dataset.version=a.version;
+   art.dataset.developer=a.dev;
+   art.dataset.added=a.added;
+   art.dataset.fileId=a.fileId;
+   art.dataset.fileName=a.fileName;
+   const isFav=favs.includes(a.slug);
+   art.innerHTML=`<div class="apphead"><div class="${esc(a.iconClass)}">${esc(a.icon)}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category)} <span class="badge-published">معتمد</span></small><div class="rating">${esc(a.rating)}</div></div></div><p class="desc">${esc(a.desc)}</p><div class="bottom"><span class="size">${esc(a.size)} · Android</span><button class="details" data-detail="${esc(a.slug)}">التفاصيل</button><button class="fav-btn ${isFav?'is-fav':''}" data-fav="${esc(a.slug)}" title="إضافة إلى المفضلة">${isFav?'♥':'♡'}</button></div>`;
+   cardsContainer.prepend(art);
+  });
+  homeFilter();
+ }
+
+ function homeFilter(){
+  const q=($('query')?.value||'').trim().toLowerCase();
+  const sortVal=$('sort')?.value||'featured';
+  const allCards=[...document.querySelectorAll('#cards .app')];
+
+  if(sortVal!=='featured'){
+   allCards.sort((a,b)=>{
+    if(sortVal==='downloads')return (+b.dataset.downloads||0)-(+a.dataset.downloads||0);
+    if(sortVal==='rating')return parseFloat(b.querySelector('.rating')?.textContent.slice(1)||0)-parseFloat(a.querySelector('.rating')?.textContent.slice(1)||0);
+    if(sortVal==='name')return (a.querySelector('h3')?.textContent||'').localeCompare(b.querySelector('h3')?.textContent||'');
+    if(sortVal==='newest')return (b.dataset.added||'20260101').localeCompare(a.dataset.added||'20260101');
+    return 0;
+   }).forEach(c=>cardsContainer.appendChild(c));
+  }
+
+  let visible=0;
+  allCards.forEach(c=>{
+   const ok=!q||c.dataset.name.includes(q)||c.innerText.toLowerCase().includes(q);
+   c.style.display=ok?'':'none';
+   if(ok)visible++;
+  });
+  if($('empty'))$('empty').style.display=visible?'none':'block';
+  if($('resultCount'))$('resultCount').textContent=lang==='ar'?`${visible} عناصر`:`${visible} items`;
+ }
+
+ $('query')?.addEventListener('input',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
+ $('search')?.addEventListener('click',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
+ $('sort')?.addEventListener('change',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
+ $('reset')?.addEventListener('click',()=>{if(!document.getElementById('routePage').classList.contains('active')){$('query').value='';$('sort').value='featured';homeFilter()}});
+ $('lang')?.addEventListener('click',()=>{
+  lang=lang==='ar'?'en':'ar';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'EN':'عربي';
+  document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.innerHTML=el.dataset[lang]);
+  if($('query'))$('query').placeholder=lang==='ar'?'ابحث عن تطبيق أو لعبة...':'Search apps or games...';
+  if($('search'))$('search').textContent=lang==='ar'?'بحث':'Search';
+  if($('reset'))$('reset').textContent=lang==='ar'?'عرض الكل':'Show all';
+  homeFilter();
+ });
+
+ window.addEventListener('dabivo-store-updated', syncPublishedCardsToHome);
+ syncPublishedCardsToHome();
+})();
+</script>
+
+<!-- Routing, Listing & App Detail Page (With Real APK Download) -->
+<script>
+(()=>{
+ const root=document.getElementById('routePage'), main=document.querySelector('main.wrap');
+ let current='home', selectedCategory='all';
+ const names={all:'كل الأقسام',social:'اجتماعي',tools:'أدوات',entertainment:'ترفيه',action:'أكشن',puzzle:'ألغاز',sports:'رياضة'};
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+ function getAllStoreItems(){
+  const domCards=[...document.querySelectorAll('#cards .app')];
+  return domCards.map(c=>{
+   const isPub = c.dataset.publishedDev === '1';
+   return {
+    el:c,
+    name:c.querySelector('h3').textContent,
+    slug:c.dataset.name,
+    type:c.dataset.type,
+    cat:c.dataset.cat,
+    category:c.querySelector('.apphead small').textContent.replace('معتمد','').trim(),
+    desc:c.querySelector('.desc').textContent,
+    icon:c.querySelector('.appicon').textContent,
+    iconClass:c.querySelector('.appicon').className,
+    size:c.querySelector('.size').textContent.split('·')[0].trim(),
+    version:c.dataset.version||'1.0.0',
+    dev:c.dataset.developer||'DABIVO Studio',
+    downloads:+c.dataset.downloads||0,
+    rating:c.querySelector('.rating').textContent,
+    added:c.dataset.added||'20260101',
+    isPublishedDevApp:isPub,
+    fileId:c.dataset.fileId||'',
+    fileName:c.dataset.fileName||''
+   };
+  });
+ }
+
+ const cardHTML=a=>`<article class="route-card"><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${esc(a.icon)}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category)} ${a.isPublishedDevApp?'<span class="badge-published">معتمد</span>':''}</small><div class="rating">${esc(a.rating)}</div></div></div><p>${esc(a.desc)}</p><div class="meta"><span>${esc(a.size)}</span><span>${a.downloads.toLocaleString('en-US')} تنزيل</span></div><div class="user-card-actions"><button class="details" data-detail="${esc(a.slug)}">عرض التفاصيل</button><button class="fav-btn" data-fav="${esc(a.slug)}" aria-label="إضافة للمفضلة">♡</button></div></article>`;
+
+ function setNav(key){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
+ function showRoute(key){current=key;root.classList.add('active');[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display='none'});}
+ function showHome(){current='home';root.classList.remove('active');[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display=''});setNav('all');window.scrollTo({top:0,behavior:'smooth'});}
+
+ function listing(key,cat='all'){
+  showRoute(key);let a=getAllStoreItems();let title='',sub='';
+  if(key==='apps'){a=a.filter(x=>x.type==='apps');title='التطبيقات';sub='اكتشف الأدوات والتواصل والترفيه في مكان واحد.'}
+  else if(key==='games'){a=a.filter(x=>x.type==='games');title='الألعاب';sub='اختر مغامرتك التالية من ألعاب الأكشن والألغاز والرياضة.'}
+  else if(key==='top'){a.sort((x,y)=>y.downloads-x.downloads);title='الأكثر تحميلًا';sub='قائمة مرتبة حسب عدد مرات التنزيل.'}
+  else if(key==='new'){a.sort((x,y)=>y.added.localeCompare(x.added));title='أحدث الإضافات';sub='أحدث التطبيقات والألعاب المضافة إلى المتجر.'}
+  else if(key==='category'){if(cat!=='all')a=a.filter(x=>x.cat===cat);title=names[cat]||'القسم';sub='تصفح العناصر داخل هذا القسم.'}
+  root.innerHTML=`<div class="route-tools"><div><div class="crumb" data-home>← العودة للرئيسية</div><h1 class="route-title">${title}</h1><p class="route-sub">${sub}</p></div><span class="size">${a.length} عنصر</span></div><div class="categories">${Object.entries(names).map(([k,v])=>`<button class="cat ${cat===k?'active':''}" data-category="${k}">${v}</button>`).join('')}</div><div class="route-tools"><input id="routeSearch" type="search" placeholder="ابحث داخل الصفحة..." style="padding:10px 13px;border-radius:10px;border:1px solid #36547e;background:#081426;color:white;min-width:min(100%,260px)"><select id="routeSort" style="background:#101a2b;color:#dceaff;border:1px solid #263750;border-radius:10px;padding:9px"><option value="featured">الترتيب المقترح</option><option value="downloads">الأكثر تحميلًا</option><option value="rating">الأعلى تقييمًا</option><option value="name">الاسم</option></select></div><div class="route-grid" id="routeGrid">${a.map(cardHTML).join('')}</div><div class="route-empty" id="routeEmpty" style="display:none">لا توجد نتائج مطابقة.</div>`;
+  setNav(key==='category'?'all':key);root.querySelector('[data-home]').onclick=showHome;
+  root.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;listing('category',b.dataset.category)});
+  const apply=()=>{let q=root.querySelector('#routeSearch').value.toLowerCase(),sort=root.querySelector('#routeSort').value;let filtered=a.filter(x=>(x.name+' '+x.category+' '+x.desc).toLowerCase().includes(q));if(sort==='downloads')filtered.sort((x,y)=>y.downloads-x.downloads);if(sort==='rating')filtered.sort((x,y)=>parseFloat(y.rating.slice(1))-parseFloat(x.rating.slice(1)));if(sort==='name')filtered.sort((x,y)=>x.name.localeCompare(y.name));root.querySelector('#routeGrid').innerHTML=filtered.map(cardHTML).join('');root.querySelector('#routeEmpty').style.display=filtered.length?'none':'block'};
+  root.querySelector('#routeSearch').oninput=apply;root.querySelector('#routeSort').onchange=apply;
+ }
+
+ function detail(slug){
+  let a=getAllStoreItems().find(x=>x.slug===slug);
+  if(!a)return;
+  showRoute('detail');
+  setNav(a.type);
+  const downloadBtnLabel = a.isPublishedDevApp && a.fileId
+    ? `⬇ تنزيل الملف (${esc(a.fileName || 'APK')})`
+    : '⬇ تسجيل تنزيل تجريبي';
+  const disclaimerHtml = a.isPublishedDevApp && a.fileId
+    ? `<p class="warning" style="background:#113328;border-color:#247358;color:#9df5c8">هذا التطبيق معتمد ومنشور من بوابة المطورين. الضغط على زر التنزيل سيقوم بتنزيل ملف <b>${esc(a.fileName)}</b> مباشرة على جهازك.</p>`
+    : `<p class="warning">هذا عنصر تجريبي للعرض فقط، ولا يتوفر له ملف تنزيل حقيقي حتى يتم ربط كتالوج التطبيقات بخدمة Supabase.</p>`;
+
+  root.innerHTML=`<div class="route-tools"><button class="back-link" id="detailBack">← العودة إلى ${a.type==='apps'?'التطبيقات':'الألعاب'}</button><span class="crumb" data-home>الرئيسية</span></div><article class="detail-page active"><div class="detail-cover"><div><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${esc(a.icon)}</div><div><div class="tag">DABIVO STORE · ANDROID</div><h1>${esc(a.name)}</h1><small>${esc(a.category)} · ${esc(a.dev)}</small><div class="rating">${esc(a.rating)}</div></div></div><p>${esc(a.desc)}</p><div class="detail-actions"><button class="primary" id="recordDownload" data-download="${esc(a.slug)}" data-file-id="${esc(a.fileId)}" data-file-name="${esc(a.fileName)}">${downloadBtnLabel}</button><button class="back-link" id="detailFavorite" data-fav="${esc(a.slug)}">♡ إضافة للمفضلة</button><button class="back-link" id="shareDetail">مشاركة التفاصيل</button></div><div id="downloadStatusMsg" class="route-sub" style="margin-top:8px;color:#7ef5b8"></div></div><div class="cover-side"><div style="font-size:34px">${esc(a.icon)}</div><strong id="detailDownloadCounter">${a.downloads.toLocaleString('en-US')}</strong><small>عملية تنزيل</small><hr style="border-color:#263750"><span class="rating">${esc(a.rating)}</span></div></div><div class="detail-stats"><div class="detail-stat"><small>الإصدار</small><b>${esc(a.version)}</b></div><div class="detail-stat"><small>الحجم</small><b>${esc(a.size)}</b></div><div class="detail-stat"><small>المطوّر</small><b>${esc(a.dev)}</b></div><div class="detail-stat"><small>النظام</small><b>Android</b></div></div><section class="detail-section"><h2>لقطات الشاشة والمعاينة</h2><div class="shots"><div class="shot"><div class="shot-ui"><div class="ui-bar"></div><div class="ui-tile"></div><div class="ui-line"></div><div class="ui-line short"></div><div class="ui-tile" style="height:35px;background:linear-gradient(135deg,#8b72ff,#4c3aa8)"></div></div><div class="shot-label">الشاشة الرئيسية</div></div><div class="shot"><div class="shot-ui"><div class="ui-bar" style="width:75%"></div><div class="ui-line"></div><div class="ui-line"></div><div class="ui-tile" style="height:85px;background:linear-gradient(135deg,#35c99b,#087d69)"></div><div class="ui-line short"></div></div><div class="shot-label">استكشاف المحتوى</div></div><div class="shot"><div class="shot-ui"><div class="ui-bar" style="width:42%"></div><div class="ui-tile" style="height:105px;background:linear-gradient(135deg,#ffb24f,#d65d26)"></div><div class="ui-line"></div><div class="ui-line short"></div></div><div class="shot-label">الملف والإعدادات</div></div></div></section><section class="detail-section"><h2>حول ${esc(a.name)}</h2><div class="detail-description">${esc(a.desc)}</div></section><section class="detail-section"><h2>قيّم التطبيق</h2><div class="review-box"><p>شارك تقييمك وملاحظتك حول هذا التطبيق.</p><div class="rating-picker" data-rating-picker="${esc(a.slug)}"><button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button></div><textarea id="reviewText" placeholder="اكتب تعليقك (اختياري)..."></textarea><button class="primary" id="submitReview" data-review="${esc(a.slug)}">إرسال التقييم</button><div id="reviewFeedback" class="route-sub"></div></div></section>${disclaimerHtml}</article>`;
+  root.querySelector('#detailBack').onclick=()=>listing(a.type);
+  root.querySelector('[data-home]').onclick=showHome;
+  root.querySelector('#shareDetail').onclick=()=>{
+   const t=`${a.name} - DABIVO`;
+   const temp=document.createElement('textarea');
+   temp.value=t;
+   document.body.appendChild(temp);
+   temp.select();
+   try{document.execCommand('copy');root.querySelector('#shareDetail').textContent='تم نسخ الاسم'}catch(e){root.querySelector('#shareDetail').textContent=t}
+   temp.remove();
+  };
+ }
+
+ document.addEventListener('click',e=>{
+  let nav=e.target.closest('[data-view]');if(nav){e.preventDefault();e.stopImmediatePropagation();let key=nav.dataset.view;if(key==='all')showHome();else listing(key);document.querySelector('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});return}
+  let jump=e.target.closest('[data-jump]');if(jump){e.preventDefault();e.stopImmediatePropagation();listing(jump.dataset.jump);window.scrollTo({top:0,behavior:'smooth'});return}
+  let cat=e.target.closest('[data-cat]');if(cat){e.preventDefault();e.stopImmediatePropagation();listing('category',cat.dataset.cat);window.scrollTo({top:0,behavior:'smooth'});return}
+  let d=e.target.closest('[data-detail]');if(d){e.preventDefault();e.stopImmediatePropagation();detail(d.dataset.detail);window.scrollTo({top:0,behavior:'smooth'});return}
+  let old=e.target.closest('[data-open]');if(old){e.preventDefault();e.stopImmediatePropagation();let card=getAllStoreItems().find(c=>c.slug===old.dataset.open.toLowerCase());if(card)detail(card.slug);window.scrollTo({top:0,behavior:'smooth'});return}
+ },true);
+ document.querySelector('#reset').addEventListener('click',()=>{if(current!=='home')showHome()},true);
+ document.querySelector('#search').addEventListener('click',()=>{if(current!=='home'){listing('all');let inp=root.querySelector('#routeSearch');if(inp){inp.value=document.querySelector('#query').value;inp.dispatchEvent(new Event('input'))}}},true);
+ document.querySelector('#query').addEventListener('keydown',e=>{if(e.key==='Enter'&&current!=='home'){listing('all');let inp=root.querySelector('#routeSearch');inp.value=e.target.value;inp.dispatchEvent(new Event('input'))}},true);
+ document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#nav').classList.toggle('open'));
+})();
+</script>
+
+<!-- User Accounts, Favorites, Real Download Execution & Reviews -->
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), root=$('routePage'), main=document.querySelector('main.wrap');
+ const KEY='dabivo_v8_data';
+ const blank=()=>({users:[],session:null,favorites:[],downloads:[],reviews:{},profile:{}});
+ const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'null')||blank();return {users:Array.isArray(x.users)?x.users:[],session:typeof x.session==='string'?x.session:null,favorites:Array.isArray(x.favorites)?x.favorites:[],downloads:Array.isArray(x.downloads)?x.downloads:[],reviews:x.reviews&&typeof x.reviews==='object'?x.reviews:{},profile:x.profile&&typeof x.profile==='object'?x.profile:{}}}catch(e){return blank()}};
+ let db=read(), activeTab='profile', chosenRating=5;
+ function syncSupabaseAccount(){
+  const a=window.DABIVO_AUTH||{};const user=a.user;const profile=a.profile;
+  if(user){db.session=user.email;db.users=[{email:user.email,name:profile?.display_name||user.user_metadata?.display_name||user.email,avatar:profile?.avatar_url||''}];}
+  else {db.session=null;db.users=[];}
+ }
+ window.addEventListener('dabivo-auth-change',syncSupabaseAccount);
+ if(window.DABIVO_AUTH?.ready)syncSupabaseAccount();
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(err){return false}};
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const appInfo=slug=>{
+  let c=[...document.querySelectorAll('#cards .app')].find(x=>x.dataset.name===slug);
+  return c?{slug,name:c.querySelector('h3').textContent,category:c.querySelector('.apphead small').textContent.replace('معتمد','').trim(),icon:c.querySelector('.appicon').textContent}:null;
+ };
+ const signed=()=>db.users.find(u=>u.email===db.session)||null;
+ function routeOn(){[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display='none'});root.classList.add('active')}
+ function routeOff(){root.classList.remove('active');[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display=''})}
+ function backHome(){routeOff();window.scrollTo({top:0,behavior:'smooth'})}
+
+ function authForm(mode='login'){
+  routeOn();
+  root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="authHome">← العودة للرئيسية</span><h1 class="route-title">${mode==='signup'?'إنشاء حساب جديد':'تسجيل الدخول'}</h1><p class="route-sub">احفظ مفضلاتك وتابع سجل التنزيلات والتقييمات.</p></div></div><div class="account-panel" style="max-width:560px;margin-inline:auto"><form id="authForm" novalidate><div class="account-field"><label for="authEmail">البريد الإلكتروني</label><input type="email" id="authEmail" autocomplete="email" placeholder="name@example.com"></div><div class="account-field"><label for="authPassword">كلمة المرور</label><input type="password" id="authPassword" autocomplete="${mode==='signup'?'new-password':'current-password'}" placeholder="6 أحرف على الأقل"></div>${mode==='signup'?'<div class="account-field"><label for="authName">الاسم الظاهر</label><input id="authName" maxlength="40" placeholder="اسمك"></div>':''}<div id="authError" class="route-sub" role="alert" style="color:#ff9aa9;min-height:24px"></div><div class="account-actions"><button class="primary" id="authSubmit" type="button">${mode==='signup'?'إنشاء الحساب':'دخول'}</button><button class="back-link" type="button" id="switchAuth">${mode==='signup'?'لديك حساب؟ تسجيل الدخول':'ليس لديك حساب؟ إنشاء حساب'}</button></div></form></div>`;
+  $('authHome').onclick=backHome;
+  $('switchAuth').onclick=()=>authForm(mode==='signup'?'login':'signup');
+  const form=$('authForm'), submit=$('authSubmit');
+  const handleAuth=async e=>{
+   if(e){e.preventDefault();e.stopPropagation()}
+   const error=$('authError');if(!error)return;
+   const email=$('authEmail').value.trim().toLowerCase();const pass=$('authPassword').value;const name=mode==='signup'?($('authName')?.value||'').trim():'';
+   if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return}
+   if(pass.length<6){error.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';return}
+   if(mode==='signup'&&!name){error.textContent='اكتب الاسم الظاهر أولًا.';return}
+   if(!window.DABIVO_SUPABASE){error.textContent='تعذر الاتصال بخدمة الحسابات. حدّث الصفحة وحاول مرة أخرى.';return}
+   submit.disabled=true;submit.textContent='جارٍ الاتصال...';
+   try{
+    let result;
+    if(mode==='signup'){
+      result=await window.DABIVO_SUPABASE.auth.signUp({email,password:pass,options:{data:{display_name:name}}});
+      if(result.error)throw result.error;
+      if(!result.data.session){error.style.color='#7ef5b8';error.textContent='تم إنشاء الحساب. افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.';return;}
+    }else{
+      result=await window.DABIVO_SUPABASE.auth.signInWithPassword({email,password:pass});
+      if(result.error)throw result.error;
+    }
+    const user=result.data.user;
+    if(user){
+      const {data:profile}=await window.DABIVO_SUPABASE.from('profiles').select('id,display_name,avatar_url,role').eq('id',user.id).maybeSingle();
+      db.users=[{email:user.email,name:profile?.display_name||user.user_metadata?.display_name||name||user.email,avatar:profile?.avatar_url||''}];
+      db.session=user.email;
+      window.DABIVO_AUTH={user,profile:profile||null,ready:true};
+      window.dispatchEvent(new Event('dabivo-auth-change'));
+      accountPage('profile');
+    }
+   }catch(err){error.style.color='#ff9aa9';error.textContent=err?.message||'تعذر تسجيل الدخول. حاول مرة أخرى.'}
+   finally{submit.disabled=false;submit.textContent=mode==='signup'?'إنشاء الحساب':'دخول'}
+  };
+  form.addEventListener('submit',handleAuth);
+  submit.addEventListener('click',handleAuth);
+ }
+
+ function accountPage(tab='profile'){
+  activeTab=tab;let u=signed();if(!u){authForm('login');return}routeOn();let prof=db.profile[u.email]||{};let avatar=prof.avatar||u.avatar||'';
+  const tabs=[['profile','الملف الشخصي'],['favorites','المفضلة'],['downloads','سجل التنزيلات'],['reviews','تقييماتي']];
+  let content='';
+  if(tab==='profile')content=`<div class="account-panel"><div class="profile-head"><img class="account-avatar" id="avatarPreview" src="${avatar}" style="${avatar?'':'display:none'}"><div id="avatarFallback" class="account-avatar" style="${avatar?'display:none':''}">👤</div><div><h2>${esc(u.name||'مستخدم DABIVO')}</h2><div class="route-sub">${esc(u.email)}</div></div></div><div class="account-grid" style="margin-top:18px"><div class="account-field"><label>الاسم الظاهر</label><input id="profileName" maxlength="40" value="${esc(u.name)}"></div><div class="account-field"><label>الصورة الشخصية</label><input type="file" id="avatarFile" accept="image/*"></div></div><div class="account-actions"><button class="primary" id="saveProfile">حفظ التغييرات</button><button class="back-link" id="logout">تسجيل الخروج</button></div><div id="profileMsg" class="route-sub"></div></div>`;
+  if(tab==='favorites'){let list=db.favorites.map(appInfo).filter(Boolean);content=`<div class="route-grid">${list.map(a=>`<article class="route-card"><div class="apphead"><div class="appicon">${esc(a.icon)}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category)}</small></div></div><div class="user-card-actions"><button class="details" data-detail="${esc(a.slug)}">عرض التفاصيل</button><button class="fav-btn" data-fav="${esc(a.slug)}">♥</button></div></article>`).join('')}</div>${list.length?'':'<div class="empty-state">لم تضف أي تطبيق إلى المفضلة بعد.</div>'}`}
+  if(tab==='downloads'){let list=db.downloads.filter(x=>x.email===u.email).slice().reverse();content=`${list.map(x=>`<div class="review-item"><b>${esc(x.name)}</b> <span class="route-sub">· ${new Date(x.date).toLocaleString('ar-EG')}</span></div>`).join('')}${list.length?'':'<div class="empty-state">لا يوجد سجل تنزيلات حتى الآن.</div>'}`}
+  if(tab==='reviews'){let list=Object.entries(db.reviews).flatMap(([slug,arr])=>arr.filter(x=>x.email===u.email).map(x=>({...x,slug}))).reverse();content=`${list.map(x=>`<div class="review-item"><b>${esc(x.name)}</b> <span style="color:#ffc85c">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</span><p>${esc(x.text||'بدون تعليق')}</p><small>${new Date(x.date).toLocaleDateString('ar-EG')}</small></div>`).join('')}${list.length?'':'<div class="empty-state">لم ترسل أي تقييم بعد.</div>'}`}
+  root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="accountHome">← العودة للرئيسية</span><h1 class="route-title">حسابي</h1><p class="route-sub">إدارة ملفك ومحتواك المحفوظ.</p></div></div><div class="account-tabs">${tabs.map(([k,v])=>`<button data-account-tab="${k}" class="${tab===k?'active':''}">${v}</button>`).join('')}</div>${content}`;
+  $('accountHome').onclick=backHome;root.querySelectorAll('[data-account-tab]').forEach(b=>b.onclick=()=>accountPage(b.dataset.accountTab));
+  if(tab==='profile'){
+   let fileData='';$('avatarFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){$('profileMsg').textContent='حجم الصورة يجب ألا يتجاوز 2 ميجابايت.';return}let rd=new FileReader();rd.onload=()=>{fileData=rd.result;$('avatarPreview').src=fileData;$('avatarPreview').style.display='block';$('avatarFallback').style.display='none'};rd.readAsDataURL(f)};
+   $('saveProfile').onclick=async()=>{
+    const msg=$('profileMsg');const name=$('profileName').value.trim()||u.name;
+    const authUser=window.DABIVO_AUTH?.user;
+    if(!authUser){msg.textContent='انتهت جلسة الدخول. سجّل الدخول مرة أخرى.';return}
+    const saveBtn=$('saveProfile');saveBtn.disabled=true;saveBtn.textContent='جارٍ الحفظ...';
+    try{
+      const {data,error}=await window.DABIVO_SUPABASE.from('profiles').update({display_name:name}).eq('id',authUser.id).select('id,display_name,avatar_url,role').single();
+      if(error)throw error;
+      u.name=data.display_name||name;
+      window.DABIVO_AUTH={...window.DABIVO_AUTH,profile:data};
+      msg.textContent=fileData?'تم حفظ الاسم. رفع الصورة الشخصية سيتم تفعيله بعد تخصيص صلاحية آمنة لصور الحسابات.':'تم حفظ الاسم في حسابك على Supabase.';
+      window.dispatchEvent(new Event('dabivo-auth-change'));
+    }catch(err){msg.textContent='تعذر حفظ الملف الشخصي: '+(err?.message||'خطأ غير معروف')}
+    finally{saveBtn.disabled=false;saveBtn.textContent='حفظ التغييرات'}
+   };
+   $('logout').onclick=async()=>{await window.DABIVO_SUPABASE?.auth.signOut();db.session=null;db.users=[];authForm('login')};
+  }
+ }
+
+ function toggleFav(slug){if(!signed()){authForm('login');return}db.favorites=db.favorites.includes(slug)?db.favorites.filter(x=>x!==slug):[...db.favorites,slug];save();document.querySelectorAll(`[data-fav="${CSS.escape(slug)}"]`).forEach(b=>{let on=db.favorites.includes(slug);b.textContent=on?'♥':'♡';b.classList.toggle('is-fav',on)});if(activeTab==='favorites'&&root.classList.contains('active'))accountPage('favorites')}
+
+ document.addEventListener('click',async e=>{
+  let fav=e.target.closest('[data-fav]');
+  if(fav){e.preventDefault();e.stopPropagation();toggleFav(fav.dataset.fav);return}
+
+  let dl=e.target.closest('[data-download]');
+  if(dl){
+   e.preventDefault();e.stopPropagation();
+   if(!signed()){authForm('login');return}
+   const slug=dl.dataset.download;
+   const fileId=dl.dataset.fileId;
+   const fileName=dl.dataset.fileName;
+   const a=appInfo(slug);
+   const statusEl=document.getElementById('downloadStatusMsg');
+
+   if(fileId){
+    dl.disabled=true;
+    const origText=dl.textContent;
+    dl.textContent='جارٍ تجهيز الملف للتنزيل...';
+    try{
+     await window.DABIVO_CORE.downloadPackageById(fileId, fileName);
+     db.downloads.push({email:db.session,slug,name:a?.name||slug,date:new Date().toISOString()});
+     save();
+     const devState=window.DABIVO_CORE.getDevState();
+     const targetApp=devState.apps.find(x=>String(x.name||'').trim().toLowerCase()===(a?.name||'').trim().toLowerCase());
+     if(targetApp){
+      targetApp.downloads=(Number(targetApp.downloads)||0)+1;
+      localStorage.setItem(window.DABIVO_CORE.DEV_KEY,JSON.stringify(devState));
+      window.dispatchEvent(new Event('dabivo-store-updated'));
+      const counterEl=document.getElementById('detailDownloadCounter');
+      if(counterEl)counterEl.textContent=targetApp.downloads.toLocaleString('en-US');
+     }
+     dl.textContent='✓ بدأ تنزيل الملف';
+     if(statusEl)statusEl.textContent=`تم بدء تنزيل ${fileName} وحفظه في سجل تنزيلاتك.`;
+    }catch(err){
+     dl.textContent=origText;
+     if(statusEl){statusEl.style.color='#ff9aa9';statusEl.textContent='تعذر تنزيل الملف: '+(err?.message||'خطأ غير معروف')}
+    }finally{
+     dl.disabled=false;
+    }
+   }else{
+    if(a){
+     db.downloads.push({email:db.session,slug:a.slug,name:a.name,date:new Date().toISOString()});
+     save();
+     dl.textContent='✓ أضيف إلى سجل التنزيلات';
+    }
+   }
+   return;
+  }
+
+  let star=e.target.closest('[data-star]');if(star){chosenRating=+star.dataset.star;star.parentElement.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('selected',+b.dataset.star<=chosenRating));return}
+  let review=e.target.closest('[data-review]');if(review){if(!signed()){authForm('login');return}let a=appInfo(review.dataset.review);db.reviews[review.dataset.review]??=[];db.reviews[review.dataset.review].push({email:db.session,name:a?.name||review.dataset.review,rating:chosenRating,text:$('reviewText')?.value||'',date:new Date().toISOString()});save();$('reviewFeedback').textContent='شكرًا لك، تم حفظ تقييمك.';return}
+ },true);
+
+ [...document.querySelectorAll('#cards .app')].forEach(c=>{let slug=c.dataset.name,box=c.querySelector('.bottom');if(box&&!box.querySelector('[data-fav]')){let b=document.createElement('button');b.className='fav-btn';b.dataset.fav=slug;b.textContent=db.favorites.includes(slug)?'♥':'♡';b.title='إضافة إلى المفضلة';box.appendChild(b)}});
+ $('accountTrigger').addEventListener('click',e=>{e.preventDefault();accountPage('profile')});
+ const obs=new MutationObserver(()=>{obs.disconnect();root.querySelectorAll('[data-fav]').forEach(b=>{const on=db.favorites.includes(b.dataset.fav);const label=on?'♥':'♡';if(b.textContent!==label)b.textContent=label;if(b.classList.contains('is-fav')!==on)b.classList.toggle('is-fav',on)});obs.observe(root,{childList:true,subtree:true})});obs.observe(root,{childList:true,subtree:true});
+})();
+</script>
+
+<!-- Developer Portal & Admin Dashboard -->
+<script>
+(()=>{
+ const btn=document.getElementById('developerPortalBtn'), adminBtn=document.getElementById('adminPortalBtn'), root=document.getElementById('routePage');
+ if(!btn||!root)return;
+ const KEY=window.DABIVO_CORE.DEV_KEY, ACCOUNT_KEY=window.DABIVO_CORE.ACC_KEY, ADMIN_EMAIL='bon89982@gmail.com';
+ const isAdmin=()=>window.DABIVO_AUTH?.profile?.role==='admin';
+ const accountData=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'{}')}catch(e){return {}}};
+ const syncAdminButton=()=>{if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'};
+ syncAdminButton();
+ window.addEventListener('dabivo-auth-change',syncAdminButton);
+ window.addEventListener('storage',syncAdminButton);
+ document.getElementById('menu')?.addEventListener('click',syncAdminButton);
+
+ let state=window.DABIVO_CORE.getDevState(), tab='dashboard';
+ const persist=()=>{
+  try{
+   localStorage.setItem(KEY,JSON.stringify(state));
+   window.dispatchEvent(new Event('dabivo-store-updated'));
+   return true;
+  }catch(e){return false}
+ };
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const status=s=>`<span class="dev-status ${s==='مقبول'?'approved':s==='مرفوض'?'rejected':''}">${esc(s)}</span>`;
+
+ adminBtn?.addEventListener('click',()=>{
+  syncAdminButton();
+  if(!isAdmin()){adminBtn.style.display='none';return}
+  state=window.DABIVO_CORE.getDevState();
+  tab='admin';
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('nav')?.classList.remove('open');
+ });
+
+ function render(){
+  state=window.DABIVO_CORE.getDevState();
+  const names=[['dashboard','لوحة المطور'],['apply','طلب الانضمام كمطور'],['upload','رفع تطبيق أو لعبة'],['manage','إدارة التطبيقات والإصدارات'],['reviews','حالة المراجعة']];
+  if(isAdmin())names.push(['admin','لوحة الإدارة']);
+  if(tab==='admin'&&!isAdmin())tab='dashboard';
+  let content='';
+
+  if(tab==='dashboard'){
+   content=`<h2>مرحبًا بك في بوابة مطوري DABIVO</h2><p class="route-sub">قدّم طلب الانضمام، وأرسل تطبيقاتك، وتابع الإصدارات والمراجعات من مكان واحد.</p><div class="dev-stats"><div class="dev-stat"><b>${state.apps.length}</b><small>التطبيقات المضافة</small></div><div class="dev-stat"><b>${state.apps.reduce((n,a)=>n+(a.versions||[]).length,0)}</b><small>الإصدارات المسجلة</small></div><div class="dev-stat"><b>${state.request?esc(state.request.status):'—'}</b><small>حالة طلب المطور</small></div></div>`;
+  }
+
+  if(tab==='apply'){
+   content=`<h2>تقديم طلب الانضمام كمطور</h2><form id="devApply" class="dev-form"><div class="dev-field"><label>اسم المطور أو الاستوديو</label><input name="developer" required maxlength="70" value="${esc(state.request?.developer||'')}"></div><div class="dev-field"><label>البريد الإلكتروني للتواصل</label><input name="email" type="email" required value="${esc(state.request?.email||'')}"></div><div class="dev-field"><label>رابط الموقع أو معرض الأعمال (اختياري)</label><input name="portfolio" type="url" placeholder="https://" value="${esc(state.request?.portfolio||'')}"></div><div class="dev-field"><label>نبذة عنك وعن خبرتك</label><textarea name="bio" required maxlength="1200">${esc(state.request?.bio||'')}</textarea></div><div id="devApplyMsg" class="route-sub" style="color:#ff9aa9;margin-bottom:8px"></div><button class="primary" type="button" id="devApplySubmit">إرسال طلب الانضمام</button></form>${state.request?`<p style="margin-top:15px">حالة طلبك: ${status(state.request.status)} <small class="route-sub">آخر تحديث: ${new Date(state.request.date).toLocaleString('ar-EG')}</small></p>`:''}`;
+  }
+
+  if(tab==='upload'){
+   content=`<h2>رفع تطبيق أو لعبة</h2><form id="devUpload" class="dev-form"><div class="dev-field"><label>اسم التطبيق أو اللعبة</label><input name="name" required maxlength="80"></div><div class="dev-field"><label>النوع</label><select name="type"><option>تطبيق</option><option>لعبة</option></select></div><div class="dev-field"><label>التصنيف</label><input name="category" required placeholder="مثال: أدوات، ألعاب أكشن، تواصل اجتماعي"></div><div class="dev-field"><label>وصف التطبيق</label><textarea name="description" required maxlength="1200"></textarea></div><div class="dev-field"><label>رقم الإصدار</label><input name="version" required placeholder="1.0.0"></div><div class="dev-field"><label>ملف التطبيق APK أو AAB</label><input name="package" type="file" accept="*/*" required></div><div id="devUploadMsg" class="route-sub" style="color:#ff9aa9;margin-bottom:8px"></div><button class="primary" type="button" id="devUploadSubmit">إرسال التطبيق للمراجعة</button></form>`;
+  }
+
+  if(tab==='manage'){
+   content=`<h2>إدارة التطبيقات والإصدارات</h2><div id="manageMsg" class="route-sub" style="margin-bottom:10px;color:#7ef5b8"></div>${state.apps.length?state.apps.map((a,i)=>`<div class="dev-app"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(a.name)}</b>${status(a.status)}</div><p class="route-sub">${esc(a.type)} · ${esc(a.category)} · ${a.versions.length} إصدار · ${Number(a.downloads||0)} تنزيل</p><p>${esc(a.description)}</p><div class="route-sub">${a.versions.map(v=>`الإصدار ${esc(v.version)} — ${esc(v.fileName)} (${esc(v.fileSize)})`).join('<br>')}</div><div class="account-actions" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="verInput_${i}" placeholder="رقم الإصدار الجديد (مثال 1.1.0)" style="flex:1;min-width:180px;padding:9px;border:1px solid #36547e;border-radius:9px;background:#081426;color:#fff"><button class="back-link" data-new-version="${i}">+ اختيار ملف APK/AAB ورفع الإصدار</button></div></div></div>`).join(''):'<div class="empty-state">لم تضف تطبيقات بعد. استخدم «رفع تطبيق أو لعبة» للبدء.</div>'}`;
+  }
+
+  if(tab==='admin'){
+   const account=accountData(),users=Array.isArray(account.users)?account.users:[],reviews=account.reviews&&typeof account.reviews==='object'?account.reviews:{},reviewRows=Object.entries(reviews).flatMap(([slug,arr])=>(Array.isArray(arr)?arr:[]).map((r,i)=>({slug,index:i,...r})));
+   content=`<h2>لوحة إدارة DABIVO</h2><p class="route-sub">لوحة الإدارة المعتمدة على صلاحية حسابك في Supabase</p><div class="dev-stats"><div class="dev-stat"><b>${users.length}</b><small>المستخدمون المسجلون</small></div><div class="dev-stat"><b>${state.apps.length}</b><small>التطبيقات المرسلة</small></div><div class="dev-stat"><b>${state.apps.filter(a=>a.status==='مقبول').length}</b><small>التطبيقات المنشورة</small></div><div class="dev-stat"><b>${(account.downloads||[]).length}</b><small>عمليات التنزيل</small></div></div>
+   <h3>طلبات المطورين</h3>${state.request?`<div class="dev-app"><b>${esc(state.request.developer)}</b><p>${esc(state.request.email)} · ${status(state.request.status)}</p><p>${esc(state.request.bio)}</p><div class="account-actions"><button class="primary" data-admin-request="مقبول">الموافقة على المطور</button><button class="back-link" data-admin-request="مرفوض">رفض الطلب</button><button class="back-link" data-ban-developer="1">حظر المطور</button></div></div>`:'<div class="empty-state">لا توجد طلبات مطورين مسجلة.</div>'}
+   <h3>معاينة ومراجعة التطبيقات قبل النشر</h3><div id="adminActionMsg" class="route-sub" style="margin-bottom:8px;color:#7ef5b8"></div>${state.apps.length?state.apps.map((a,i)=>{
+    const versions = Array.isArray(a.versions) ? a.versions : [];
+    const latest = versions[versions.length - 1] || {};
+    const targetFileId = latest.fileId || a.fileId || '';
+    const targetFileName = latest.fileName || (a.name + '.apk');
+    return `<div class="dev-app">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <strong style="font-size:16px;color:#fff">${esc(a.name)}</strong>
+        ${status(a.status)}
+      </div>
+      <p style="margin:8px 0;color:#c9d9ef;line-height:1.8">${esc(a.description)}</p>
+      <div class="admin-meta-grid">
+        <div><small>النوع والتصنيف</small><b>${esc(a.type)} · ${esc(a.category)}</b></div>
+        <div><small>رقم الإصدار</small><b>${esc(latest.version || '1.0.0')}</b></div>
+        <div><small>اسم الملف</small><b>${esc(targetFileName)}</b></div>
+        <div><small>حجم الملف</small><b>${esc(latest.fileSize || '—')}</b></div>
+        <div><small>المطور</small><b>${esc(a.developerName || state.request?.developer || 'غير محدد')}</b></div>
+      </div>
+      <div class="account-actions">
+        <button class="back-link" style="border-color:#43c8ff;color:#7fe0ff" data-admin-download="${i}" data-file-id="${esc(targetFileId)}" data-file-name="${esc(targetFileName)}">⬇ تنزيل الملف للفحص</button>
+        <button class="primary" data-admin-app="${i}" data-status="مقبول">✓ الموافقة والنشر في المتجر</button>
+        <button class="back-link" data-admin-app="${i}" data-status="مرفوض">✕ رفض التطبيق</button>
+        <button class="back-link" data-ban-app="${i}">${state.bannedApps.includes(i)?'إلغاء حظر التطبيق':'حظر التطبيق'}</button>
+      </div>
+    </div>`;
+   }).join(''):'<div class="empty-state">لا توجد تطبيقات للمراجعة.</div>'}
+   <h3>إدارة البلاغات والتقييمات</h3>${reviewRows.length?reviewRows.map(r=>`<div class="dev-app"><b>${esc(r.slug)}</b> · ${esc(r.email)}<p>${'★'.repeat(Math.max(0,Math.min(5,+r.rating||0)))} ${esc(r.text||'بدون تعليق')}</p><button class="back-link" data-delete-review="${esc(r.slug)}" data-review-index="${r.index}">حذف التقييم</button><button class="back-link" data-report-review="${esc(r.slug)}" data-review-index="${r.index}">تسجيل كبلاغ</button></div>`).join(''):'<div class="empty-state">لا توجد تقييمات مسجلة.</div>'}${state.reports.length?state.reports.map((r,i)=>`<div class="dev-app">بلاغ: ${esc(r.slug)} — ${esc(r.text)} <button class="back-link" data-delete-report="${i}">إغلاق البلاغ</button></div>`).join(''):''}
+   <h3>المطورون المحظورون</h3>${state.bannedDevelopers.map((e,i)=>`<div class="dev-app">${esc(e)} <button class="back-link" data-unban-dev="${i}">إلغاء الحظر</button></div>`).join('')||'<p class="route-sub">لا يوجد مطورون محظورون.</p>'}`;
+  }
+
+  if(tab==='reviews'){
+   content=`<h2>متابعة حالة مراجعة التطبيق</h2>${state.apps.length?state.apps.map(a=>`<div class="dev-app"><b>${esc(a.name)}</b><p>حالة المراجعة: ${status(a.status)}</p><small class="route-sub">آخر تحديث: ${new Date(a.date).toLocaleString('ar-EG')}</small>${a.note?`<p>${esc(a.note)}</p>`:''}</div>`).join(''):'<div class="empty-state">لا توجد تطبيقات مرسلة للمراجعة حتى الآن.</div>'}${state.request?`<div class="dev-app"><b>طلب الانضمام كمطور</b><p>الحالة: ${status(state.request.status)}</p></div>`:''}`;
+  }
+
+  root.classList.add('active');
+  document.querySelectorAll('main.wrap > section:not(#routePage)').forEach(x=>x.style.display='none');
+  root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="devHome">← العودة للمتجر</span><h1 class="route-title">بوابة المطورين</h1><p class="route-sub">منصة إدارة المطورين في DABIVO</p></div></div><div class="warning">تنبيه: تم ربط تسجيل الحسابات والملف الشخصي بـ Supabase في هذه النسخة. ربط طلبات المطورين ورفع APK ومراجعة الإدارة ما زال في المرحلة التالية؛ لا تعتمد على عمليات الرفع أو الموافقة في هذه النسخة بعد.</div><div class="dev-wrap"><aside class="dev-side">${names.map(([k,n])=>`<button data-dev-tab="${k}" class="${tab===k?'active':''}">${n}</button>`).join('')}</aside><section class="dev-main">${content}</section></div>`;
+
+  document.getElementById('devHome').onclick=()=>{
+   root.classList.remove('active');
+   document.querySelectorAll('main.wrap > section:not(#routePage)').forEach(x=>x.style.display='');
+   window.dispatchEvent(new Event('dabivo-store-updated'));
+  };
+
+  root.querySelectorAll('[data-dev-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.devTab;render()});
+
+  // Admin: Inspect & Download APK/AAB
+  root.querySelectorAll('[data-admin-download]').forEach(b=>b.onclick=async()=>{
+   if(!isAdmin())return;
+   const fileId=b.dataset.fileId;
+   const fileName=b.dataset.fileName;
+   const orig=b.textContent;
+   const msgEl=document.getElementById('adminActionMsg');
+   b.disabled=true;b.textContent='جارٍ سحب الملف...';
+   try{
+    await window.DABIVO_CORE.downloadPackageById(fileId, fileName);
+    b.textContent='✓ تم بدء التنزيل';
+    if(msgEl){msgEl.style.color='#7ef5b8';msgEl.textContent=`تم تنزيل ملف ${fileName} للفحص على جهازك.`}
+   }catch(err){
+    if(msgEl){msgEl.style.color='#ff9aa9';msgEl.textContent='تعذر تنزيل الملف للفحص: '+(err?.message||'الملف غير متوفر')}
+    b.textContent=orig;
+   }finally{
+    b.disabled=false;
+   }
+  });
+
+  // Admin: Approve or Reject App
+  root.querySelectorAll('[data-admin-app]').forEach(b=>b.onclick=()=>{
+   if(!isAdmin())return;
+   const a=state.apps[+b.dataset.adminApp];
+   if(a){
+    a.status=b.dataset.status;
+    a.note=b.dataset.status==='مقبول'
+      ?'تمت الموافقة ونشر التطبيق في واجهة المتجر للمستخدمين.'
+      :'تم رفض التطبيق من قبل الإدارة.';
+    persist();
+    render();
+   }
+  });
+
+  root.querySelectorAll('[data-ban-developer]').forEach(b=>b.onclick=()=>{if(!isAdmin()||!state.request)return;const email=String(state.request.email||'').toLowerCase();if(email&&!state.bannedDevelopers.includes(email))state.bannedDevelopers.push(email);persist();render()});
+  root.querySelectorAll('[data-admin-request]').forEach(b=>b.onclick=()=>{if(!isAdmin())return; if(state.request){state.request.status=b.dataset.adminRequest;state.request.date=new Date().toISOString();persist();render()}});
+  root.querySelectorAll('[data-ban-app]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;const i=+b.dataset.banApp;state.bannedApps.includes(i)?state.bannedApps=state.bannedApps.filter(x=>x!==i):state.bannedApps.push(i);persist();render()});
+  root.querySelectorAll('[data-delete-review]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;const d=accountData(),arr=d.reviews?.[b.dataset.deleteReview]||[];arr.splice(+b.dataset.reviewIndex,1);d.reviews[b.dataset.deleteReview]=arr;try{localStorage.setItem(ACCOUNT_KEY,JSON.stringify(d))}catch(e){}render()});
+  root.querySelectorAll('[data-report-review]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;const d=accountData(),r=(d.reviews?.[b.dataset.reportReview]||[])[+b.dataset.reviewIndex];if(r){state.reports.push({slug:b.dataset.reportReview,text:r.text||'تقييم بدون تعليق',email:r.email||''});persist();render()}});
+  root.querySelectorAll('[data-delete-report]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;state.reports.splice(+b.dataset.deleteReport,1);persist();render()});
+  root.querySelectorAll('[data-unban-dev]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;state.bannedDevelopers.splice(+b.dataset.unbanDev,1);persist();render()});
+
+  // Developer: Apply
+  const apply=document.getElementById('devApply');
+  const applyButton=document.getElementById('devApplySubmit');
+  if(apply&&applyButton){
+   const submitApply=()=>{
+    const msg=document.getElementById('devApplyMsg');
+    const developer=String(apply.elements.developer?.value||'').trim();
+    const email=String(apply.elements.email?.value||'').trim();
+    const portfolio=String(apply.elements.portfolio?.value||'').trim();
+    const bio=String(apply.elements.bio?.value||'').trim();
+    if(!developer||!email||!bio){if(msg)msg.textContent='من فضلك املأ الاسم والبريد الإلكتروني والنبذة.';return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(msg)msg.textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return}
+    state.request={developer,email,portfolio,bio,status:'قيد المراجعة',date:new Date().toISOString()};
+    if(!persist()){if(msg)msg.textContent='تعذر حفظ الطلب.';return}
+    tab='reviews';render();
+   };
+   applyButton.addEventListener('click',e=>{e.preventDefault();submitApply()});
+   apply.addEventListener('submit',e=>{e.preventDefault();submitApply()});
+  }
+
+  // Developer: Upload Initial App + Package File
+  const upload=document.getElementById('devUpload');
+  const uploadButton=document.getElementById('devUploadSubmit');
+  if(upload&&uploadButton){
+   const submitUpload=async()=>{
+    const msg=document.getElementById('devUploadMsg');
+    const name=String(upload.elements.name?.value||'').trim();
+    const type=String(upload.elements.type?.value||'تطبيق');
+    const category=String(upload.elements.category?.value||'').trim();
+    const description=String(upload.elements.description?.value||'').trim();
+    const version=String(upload.elements.version?.value||'').trim();
+    const file=upload.elements.package?.files?.[0];
+    if(!name||!category||!description||!version){if(msg)msg.textContent='من فضلك أكمل كل بيانات التطبيق.';return}
+    if(!file||!/\.(apk|aab)$/i.test(file.name)){if(msg)msg.textContent='اختر ملف APK أو AAB صحيحًا.';return}
+    if(file.size===0){if(msg)msg.textContent='الملف المختار فارغ. اختر ملفًا آخر.';return}
+    uploadButton.disabled=true;uploadButton.textContent='جارٍ حفظ التطبيق والملف...';
+    try{
+     const fileId=await window.DABIVO_CORE.savePackageBlob(file);
+     const sizeStr=(file.size/1024/1024).toFixed(2)+' MB';
+     const acc=accountData();
+     const currentUser=Array.isArray(acc.users)?acc.users.find(u=>u.email===acc.session):null;
+     state.apps.push({
+      id:'app_'+Date.now(),
+      fileId,
+      name,
+      type,
+      category,
+      description,
+      developerName:state.request?.developer||currentUser?.name||'مطور مستقل',
+      developerEmail:state.request?.email||acc.session||'',
+      downloads:0,
+      status:'قيد المراجعة',
+      date:new Date().toISOString(),
+      versions:[{
+       fileId,
+       version,
+       fileName:file.name,
+       fileSize:sizeStr,
+       uploadedAt:new Date().toISOString()
+      }]
+     });
+     if(!persist())throw new Error('تم حفظ الملف لكن تعذر حفظ بيانات التطبيق في المتصفح.');
+     tab='manage';render();
+     const mMsg=document.getElementById('manageMsg');
+     if(mMsg)mMsg.textContent='تم رفع التطبيق وملفه بنجاح وهو الآن بانتظار مراجعة الإدارة.';
+    }catch(err){if(msg)msg.textContent='لم يكتمل رفع التطبيق: '+(err?.message||'خطأ غير معروف')}
+    finally{
+     const b=document.getElementById('devUploadSubmit');
+     if(b){b.disabled=false;b.textContent='إرسال التطبيق للمراجعة'}
+    }
+   };
+   uploadButton.addEventListener('click',e=>{e.preventDefault();submitUpload()});
+   upload.addEventListener('submit',e=>{e.preventDefault();submitUpload()});
+  }
+
+  // Developer: Upload New Version + Save Package File in IndexedDB (No prompt/alert)
+  root.querySelectorAll('[data-new-version]').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.newVersion, a=state.apps[i];
+   const mMsg=document.getElementById('manageMsg');
+   const verInput=document.getElementById(`verInput_${i}`);
+   if(!a||!verInput)return;
+   const version=verInput.value.trim();
+   if(!version){
+    if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='اكتب رقم الإصدار الجديد في الخانة المخصصة أولًا (مثال: 1.1.0).'}
+    verInput.focus();
+    return;
+   }
+   const picker=document.createElement('input');
+   picker.type='file';
+   picker.accept='*/*';
+   picker.onchange=async()=>{
+    const file=picker.files?.[0];
+    if(!file)return;
+    if(!/\.(apk|aab)$/i.test(file.name)){
+     if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='اختر ملف APK أو AAB صحيحًا.'}
+     return;
+    }
+    if(file.size===0){
+     if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='الملف المختار فارغ.'}
+     return;
+    }
+    const origText=b.textContent;
+    b.disabled=true;b.textContent='جارٍ رفع وحفظ الإصدار...';
+    try{
+     const newFileId=await window.DABIVO_CORE.savePackageBlob(file);
+     const sizeStr=(file.size/1024/1024).toFixed(2)+' MB';
+     a.fileId=newFileId;
+     a.versions.push({
+      fileId:newFileId,
+      version,
+      fileName:file.name,
+      fileSize:sizeStr,
+      uploadedAt:new Date().toISOString()
+     });
+     a.status='قيد المراجعة';
+     a.note=`تم إرسال الإصدار الجديد (${version}) وبانتظار مراجعة الإدارة.`;
+     a.date=new Date().toISOString();
+     persist();
+     render();
+     const updatedMsg=document.getElementById('manageMsg');
+     if(updatedMsg){updatedMsg.style.color='#7ef5b8';updatedMsg.textContent=`تم حفظ الإصدار ${version} وملفه بنجاح وإرساله للمراجعة.`}
+    }catch(err){
+     if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='فشل حفظ ملف الإصدار الجديد: '+(err?.message||'خطأ غير معروف')}
+     b.disabled=false;b.textContent=origText;
+    }
+   };
+   picker.click();
+  });
+ }
+
+ btn.addEventListener('click',()=>{
+  tab='dashboard';
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('nav')?.classList.remove('open');
+ });
+})();
+</script>
+
+</body>
+</html>
