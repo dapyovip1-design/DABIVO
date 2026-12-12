@@ -844,292 +844,65 @@ window.DABIVO_CORE = (() => {
 })();
 </script>
 
-<!-- Developer Portal & Admin Dashboard -->
+<!-- Developer Portal & Admin Dashboard: Supabase-connected -->
 <script>
 (()=>{
- const btn=document.getElementById('developerPortalBtn'), adminBtn=document.getElementById('adminPortalBtn'), root=document.getElementById('routePage');
+ const btn=document.getElementById('developerPortalBtn'),adminBtn=document.getElementById('adminPortalBtn'),root=document.getElementById('routePage');
  if(!btn||!root)return;
- const KEY=window.DABIVO_CORE.DEV_KEY, ACCOUNT_KEY=window.DABIVO_CORE.ACC_KEY, ADMIN_EMAIL='bon89982@gmail.com';
- const isAdmin=()=>window.DABIVO_AUTH?.profile?.role==='admin';
- const accountData=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'{}')}catch(e){return {}}};
- const syncAdminButton=()=>{if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'};
- syncAdminButton();
- window.addEventListener('dabivo-auth-change',syncAdminButton);
- window.addEventListener('storage',syncAdminButton);
- document.getElementById('menu')?.addEventListener('click',syncAdminButton);
-
- let state=window.DABIVO_CORE.getDevState(), tab='dashboard';
- const persist=()=>{
-  try{
-   localStorage.setItem(KEY,JSON.stringify(state));
-   window.dispatchEvent(new Event('dabivo-store-updated'));
-   return true;
-  }catch(e){return false}
- };
- const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const status=s=>`<span class="dev-status ${s==='مقبول'?'approved':s==='مرفوض'?'rejected':''}">${esc(s)}</span>`;
-
- adminBtn?.addEventListener('click',()=>{
-  syncAdminButton();
-  if(!isAdmin()){adminBtn.style.display='none';return}
-  state=window.DABIVO_CORE.getDevState();
-  tab='admin';
-  render();
-  window.scrollTo({top:0,behavior:'smooth'});
-  document.getElementById('nav')?.classList.remove('open');
- });
-
- function render(){
-  state=window.DABIVO_CORE.getDevState();
-  const names=[['dashboard','لوحة المطور'],['apply','طلب الانضمام كمطور'],['upload','رفع تطبيق أو لعبة'],['manage','إدارة التطبيقات والإصدارات'],['reviews','حالة المراجعة']];
-  if(isAdmin())names.push(['admin','لوحة الإدارة']);
-  if(tab==='admin'&&!isAdmin())tab='dashboard';
-  let content='';
-
-  if(tab==='dashboard'){
-   content=`<h2>مرحبًا بك في بوابة مطوري DABIVO</h2><p class="route-sub">قدّم طلب الانضمام، وأرسل تطبيقاتك، وتابع الإصدارات والمراجعات من مكان واحد.</p><div class="dev-stats"><div class="dev-stat"><b>${state.apps.length}</b><small>التطبيقات المضافة</small></div><div class="dev-stat"><b>${state.apps.reduce((n,a)=>n+(a.versions||[]).length,0)}</b><small>الإصدارات المسجلة</small></div><div class="dev-stat"><b>${state.request?esc(state.request.status):'—'}</b><small>حالة طلب المطور</small></div></div>`;
+ const sb=()=>window.DABIVO_SUPABASE, auth=()=>window.DABIVO_AUTH||{};
+ const isAdmin=()=>auth().profile?.role==='admin';
+ const user=()=>auth().user;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const statusLabel=s=>({pending:'قيد المراجعة',published:'مقبول ومنشور',approved:'مقبول',rejected:'مرفوض',قيد_المراجعة:'قيد المراجعة'}[s]||s||'غير محدد');
+ const status=s=>`<span class="dev-status ${['published','approved','مقبول'].includes(s)?'approved':['rejected','مرفوض'].includes(s)?'rejected':''}">${esc(statusLabel(s))}</span>`;
+ let tab='dashboard',busy=false,remote={request:null,apps:[],versions:[],users:0,error:''};
+ const msg=(id,t,bad=true)=>{const el=document.getElementById(id);if(el){el.style.color=bad?'#ff9aa9':'#7ef5b8';el.textContent=t}};
+ async function loadRemote(){
+  const client=sb(),u=user(); if(!client||!u){remote.error='سجّل الدخول أولًا.';return}
+  remote.error='';
+  const rq=await client.from('developer_applications').select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);
+  if(rq.error)remote.error='تعذر قراءة طلب المطورين: '+rq.error.message; else remote.request=rq.data?.[0]||null;
+  let aq=client.from('apps').select('*').order('created_at',{ascending:false});
+  if(!isAdmin())aq=aq.eq('developer_id',u.id);
+  const ar=await aq;
+  if(ar.error)remote.error+=(remote.error?' | ':'')+'تعذر قراءة التطبيقات: '+ar.error.message; else remote.apps=ar.data||[];
+  if(remote.apps.length){const ids=remote.apps.map(a=>a.id);const vr=await client.from('app_versions').select('*').in('app_id',ids).order('created_at',{ascending:false});if(vr.error)remote.error+=(remote.error?' | ':'')+'تعذر قراءة الإصدارات: '+vr.error.message;else remote.versions=vr.data||[];}
+  if(isAdmin()){
+   const rqAll=await client.from('developer_applications').select('*').order('created_at',{ascending:false});
+   if(!rqAll.error)remote.allRequests=rqAll.data||[];else remote.error+=(remote.error?' | ':'')+'طلبات الإدارة: '+rqAll.error.message;
+   const appAll=await client.from('apps').select('*').order('created_at',{ascending:false});
+   if(!appAll.error)remote.allApps=appAll.data||[];else remote.error+=(remote.error?' | ':'')+'تطبيقات الإدارة: '+appAll.error.message;
+   const allVer=await client.from('app_versions').select('*').order('created_at',{ascending:false});if(!allVer.error)remote.allVersions=allVer.data||[];else remote.error+=(remote.error?' | ':'')+'إصدارات الإدارة: '+allVer.error.message;
   }
-
-  if(tab==='apply'){
-   content=`<h2>تقديم طلب الانضمام كمطور</h2><form id="devApply" class="dev-form"><div class="dev-field"><label>اسم المطور أو الاستوديو</label><input name="developer" required maxlength="70" value="${esc(state.request?.developer||'')}"></div><div class="dev-field"><label>البريد الإلكتروني للتواصل</label><input name="email" type="email" required value="${esc(state.request?.email||'')}"></div><div class="dev-field"><label>رابط الموقع أو معرض الأعمال (اختياري)</label><input name="portfolio" type="url" placeholder="https://" value="${esc(state.request?.portfolio||'')}"></div><div class="dev-field"><label>نبذة عنك وعن خبرتك</label><textarea name="bio" required maxlength="1200">${esc(state.request?.bio||'')}</textarea></div><div id="devApplyMsg" class="route-sub" style="color:#ff9aa9;margin-bottom:8px"></div><button class="primary" type="button" id="devApplySubmit">إرسال طلب الانضمام</button></form>${state.request?`<p style="margin-top:15px">حالة طلبك: ${status(state.request.status)} <small class="route-sub">آخر تحديث: ${new Date(state.request.date).toLocaleString('ar-EG')}</small></p>`:''}`;
-  }
-
-  if(tab==='upload'){
-   content=`<h2>رفع تطبيق أو لعبة</h2><form id="devUpload" class="dev-form"><div class="dev-field"><label>اسم التطبيق أو اللعبة</label><input name="name" required maxlength="80"></div><div class="dev-field"><label>النوع</label><select name="type"><option>تطبيق</option><option>لعبة</option></select></div><div class="dev-field"><label>التصنيف</label><input name="category" required placeholder="مثال: أدوات، ألعاب أكشن، تواصل اجتماعي"></div><div class="dev-field"><label>وصف التطبيق</label><textarea name="description" required maxlength="1200"></textarea></div><div class="dev-field"><label>رقم الإصدار</label><input name="version" required placeholder="1.0.0"></div><div class="dev-field"><label>ملف التطبيق APK أو AAB</label><input name="package" type="file" accept="*/*" required></div><div id="devUploadMsg" class="route-sub" style="color:#ff9aa9;margin-bottom:8px"></div><button class="primary" type="button" id="devUploadSubmit">إرسال التطبيق للمراجعة</button></form>`;
-  }
-
-  if(tab==='manage'){
-   content=`<h2>إدارة التطبيقات والإصدارات</h2><div id="manageMsg" class="route-sub" style="margin-bottom:10px;color:#7ef5b8"></div>${state.apps.length?state.apps.map((a,i)=>`<div class="dev-app"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(a.name)}</b>${status(a.status)}</div><p class="route-sub">${esc(a.type)} · ${esc(a.category)} · ${a.versions.length} إصدار · ${Number(a.downloads||0)} تنزيل</p><p>${esc(a.description)}</p><div class="route-sub">${a.versions.map(v=>`الإصدار ${esc(v.version)} — ${esc(v.fileName)} (${esc(v.fileSize)})`).join('<br>')}</div><div class="account-actions" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="verInput_${i}" placeholder="رقم الإصدار الجديد (مثال 1.1.0)" style="flex:1;min-width:180px;padding:9px;border:1px solid #36547e;border-radius:9px;background:#081426;color:#fff"><button class="back-link" data-new-version="${i}">+ اختيار ملف APK/AAB ورفع الإصدار</button></div></div></div>`).join(''):'<div class="empty-state">لم تضف تطبيقات بعد. استخدم «رفع تطبيق أو لعبة» للبدء.</div>'}`;
-  }
-
-  if(tab==='admin'){
-   const account=accountData(),users=Array.isArray(account.users)?account.users:[],reviews=account.reviews&&typeof account.reviews==='object'?account.reviews:{},reviewRows=Object.entries(reviews).flatMap(([slug,arr])=>(Array.isArray(arr)?arr:[]).map((r,i)=>({slug,index:i,...r})));
-   content=`<h2>لوحة إدارة DABIVO</h2><p class="route-sub">لوحة الإدارة المعتمدة على صلاحية حسابك في Supabase</p><div class="dev-stats"><div class="dev-stat"><b>${users.length}</b><small>المستخدمون المسجلون</small></div><div class="dev-stat"><b>${state.apps.length}</b><small>التطبيقات المرسلة</small></div><div class="dev-stat"><b>${state.apps.filter(a=>a.status==='مقبول').length}</b><small>التطبيقات المنشورة</small></div><div class="dev-stat"><b>${(account.downloads||[]).length}</b><small>عمليات التنزيل</small></div></div>
-   <h3>طلبات المطورين</h3>${state.request?`<div class="dev-app"><b>${esc(state.request.developer)}</b><p>${esc(state.request.email)} · ${status(state.request.status)}</p><p>${esc(state.request.bio)}</p><div class="account-actions"><button class="primary" data-admin-request="مقبول">الموافقة على المطور</button><button class="back-link" data-admin-request="مرفوض">رفض الطلب</button><button class="back-link" data-ban-developer="1">حظر المطور</button></div></div>`:'<div class="empty-state">لا توجد طلبات مطورين مسجلة.</div>'}
-   <h3>معاينة ومراجعة التطبيقات قبل النشر</h3><div id="adminActionMsg" class="route-sub" style="margin-bottom:8px;color:#7ef5b8"></div>${state.apps.length?state.apps.map((a,i)=>{
-    const versions = Array.isArray(a.versions) ? a.versions : [];
-    const latest = versions[versions.length - 1] || {};
-    const targetFileId = latest.fileId || a.fileId || '';
-    const targetFileName = latest.fileName || (a.name + '.apk');
-    return `<div class="dev-app">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <strong style="font-size:16px;color:#fff">${esc(a.name)}</strong>
-        ${status(a.status)}
-      </div>
-      <p style="margin:8px 0;color:#c9d9ef;line-height:1.8">${esc(a.description)}</p>
-      <div class="admin-meta-grid">
-        <div><small>النوع والتصنيف</small><b>${esc(a.type)} · ${esc(a.category)}</b></div>
-        <div><small>رقم الإصدار</small><b>${esc(latest.version || '1.0.0')}</b></div>
-        <div><small>اسم الملف</small><b>${esc(targetFileName)}</b></div>
-        <div><small>حجم الملف</small><b>${esc(latest.fileSize || '—')}</b></div>
-        <div><small>المطور</small><b>${esc(a.developerName || state.request?.developer || 'غير محدد')}</b></div>
-      </div>
-      <div class="account-actions">
-        <button class="back-link" style="border-color:#43c8ff;color:#7fe0ff" data-admin-download="${i}" data-file-id="${esc(targetFileId)}" data-file-name="${esc(targetFileName)}">⬇ تنزيل الملف للفحص</button>
-        <button class="primary" data-admin-app="${i}" data-status="مقبول">✓ الموافقة والنشر في المتجر</button>
-        <button class="back-link" data-admin-app="${i}" data-status="مرفوض">✕ رفض التطبيق</button>
-        <button class="back-link" data-ban-app="${i}">${state.bannedApps.includes(i)?'إلغاء حظر التطبيق':'حظر التطبيق'}</button>
-      </div>
-    </div>`;
-   }).join(''):'<div class="empty-state">لا توجد تطبيقات للمراجعة.</div>'}
-   <h3>إدارة البلاغات والتقييمات</h3>${reviewRows.length?reviewRows.map(r=>`<div class="dev-app"><b>${esc(r.slug)}</b> · ${esc(r.email)}<p>${'★'.repeat(Math.max(0,Math.min(5,+r.rating||0)))} ${esc(r.text||'بدون تعليق')}</p><button class="back-link" data-delete-review="${esc(r.slug)}" data-review-index="${r.index}">حذف التقييم</button><button class="back-link" data-report-review="${esc(r.slug)}" data-review-index="${r.index}">تسجيل كبلاغ</button></div>`).join(''):'<div class="empty-state">لا توجد تقييمات مسجلة.</div>'}${state.reports.length?state.reports.map((r,i)=>`<div class="dev-app">بلاغ: ${esc(r.slug)} — ${esc(r.text)} <button class="back-link" data-delete-report="${i}">إغلاق البلاغ</button></div>`).join(''):''}
-   <h3>المطورون المحظورون</h3>${state.bannedDevelopers.map((e,i)=>`<div class="dev-app">${esc(e)} <button class="back-link" data-unban-dev="${i}">إلغاء الحظر</button></div>`).join('')||'<p class="route-sub">لا يوجد مطورون محظورون.</p>'}`;
-  }
-
-  if(tab==='reviews'){
-   content=`<h2>متابعة حالة مراجعة التطبيق</h2>${state.apps.length?state.apps.map(a=>`<div class="dev-app"><b>${esc(a.name)}</b><p>حالة المراجعة: ${status(a.status)}</p><small class="route-sub">آخر تحديث: ${new Date(a.date).toLocaleString('ar-EG')}</small>${a.note?`<p>${esc(a.note)}</p>`:''}</div>`).join(''):'<div class="empty-state">لا توجد تطبيقات مرسلة للمراجعة حتى الآن.</div>'}${state.request?`<div class="dev-app"><b>طلب الانضمام كمطور</b><p>الحالة: ${status(state.request.status)}</p></div>`:''}`;
-  }
-
-  root.classList.add('active');
-  document.querySelectorAll('main.wrap > section:not(#routePage)').forEach(x=>x.style.display='none');
-  root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="devHome">← العودة للمتجر</span><h1 class="route-title">بوابة المطورين</h1><p class="route-sub">منصة إدارة المطورين في DABIVO</p></div></div><div class="warning">تنبيه: تم ربط تسجيل الحسابات والملف الشخصي بـ Supabase في هذه النسخة. ربط طلبات المطورين ورفع APK ومراجعة الإدارة ما زال في المرحلة التالية؛ لا تعتمد على عمليات الرفع أو الموافقة في هذه النسخة بعد.</div><div class="dev-wrap"><aside class="dev-side">${names.map(([k,n])=>`<button data-dev-tab="${k}" class="${tab===k?'active':''}">${n}</button>`).join('')}</aside><section class="dev-main">${content}</section></div>`;
-
-  document.getElementById('devHome').onclick=()=>{
-   root.classList.remove('active');
-   document.querySelectorAll('main.wrap > section:not(#routePage)').forEach(x=>x.style.display='');
-   window.dispatchEvent(new Event('dabivo-store-updated'));
-  };
-
-  root.querySelectorAll('[data-dev-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.devTab;render()});
-
-  // Admin: Inspect & Download APK/AAB
-  root.querySelectorAll('[data-admin-download]').forEach(b=>b.onclick=async()=>{
-   if(!isAdmin())return;
-   const fileId=b.dataset.fileId;
-   const fileName=b.dataset.fileName;
-   const orig=b.textContent;
-   const msgEl=document.getElementById('adminActionMsg');
-   b.disabled=true;b.textContent='جارٍ سحب الملف...';
-   try{
-    await window.DABIVO_CORE.downloadPackageById(fileId, fileName);
-    b.textContent='✓ تم بدء التنزيل';
-    if(msgEl){msgEl.style.color='#7ef5b8';msgEl.textContent=`تم تنزيل ملف ${fileName} للفحص على جهازك.`}
-   }catch(err){
-    if(msgEl){msgEl.style.color='#ff9aa9';msgEl.textContent='تعذر تنزيل الملف للفحص: '+(err?.message||'الملف غير متوفر')}
-    b.textContent=orig;
-   }finally{
-    b.disabled=false;
-   }
-  });
-
-  // Admin: Approve or Reject App
-  root.querySelectorAll('[data-admin-app]').forEach(b=>b.onclick=()=>{
-   if(!isAdmin())return;
-   const a=state.apps[+b.dataset.adminApp];
-   if(a){
-    a.status=b.dataset.status;
-    a.note=b.dataset.status==='مقبول'
-      ?'تمت الموافقة ونشر التطبيق في واجهة المتجر للمستخدمين.'
-      :'تم رفض التطبيق من قبل الإدارة.';
-    persist();
-    render();
-   }
-  });
-
-  root.querySelectorAll('[data-ban-developer]').forEach(b=>b.onclick=()=>{if(!isAdmin()||!state.request)return;const email=String(state.request.email||'').toLowerCase();if(email&&!state.bannedDevelopers.includes(email))state.bannedDevelopers.push(email);persist();render()});
-  root.querySelectorAll('[data-admin-request]').forEach(b=>b.onclick=()=>{if(!isAdmin())return; if(state.request){state.request.status=b.dataset.adminRequest;state.request.date=new Date().toISOString();persist();render()}});
-  root.querySelectorAll('[data-ban-app]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;const i=+b.dataset.banApp;state.bannedApps.includes(i)?state.bannedApps=state.bannedApps.filter(x=>x!==i):state.bannedApps.push(i);persist();render()});
-  root.querySelectorAll('[data-delete-review]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;const d=accountData(),arr=d.reviews?.[b.dataset.deleteReview]||[];arr.splice(+b.dataset.reviewIndex,1);d.reviews[b.dataset.deleteReview]=arr;try{localStorage.setItem(ACCOUNT_KEY,JSON.stringify(d))}catch(e){}render()});
-  root.querySelectorAll('[data-report-review]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;const d=accountData(),r=(d.reviews?.[b.dataset.reportReview]||[])[+b.dataset.reviewIndex];if(r){state.reports.push({slug:b.dataset.reportReview,text:r.text||'تقييم بدون تعليق',email:r.email||''});persist();render()}});
-  root.querySelectorAll('[data-delete-report]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;state.reports.splice(+b.dataset.deleteReport,1);persist();render()});
-  root.querySelectorAll('[data-unban-dev]').forEach(b=>b.onclick=()=>{if(!isAdmin())return;state.bannedDevelopers.splice(+b.dataset.unbanDev,1);persist();render()});
-
-  // Developer: Apply
-  const apply=document.getElementById('devApply');
-  const applyButton=document.getElementById('devApplySubmit');
-  if(apply&&applyButton){
-   const submitApply=()=>{
-    const msg=document.getElementById('devApplyMsg');
-    const developer=String(apply.elements.developer?.value||'').trim();
-    const email=String(apply.elements.email?.value||'').trim();
-    const portfolio=String(apply.elements.portfolio?.value||'').trim();
-    const bio=String(apply.elements.bio?.value||'').trim();
-    if(!developer||!email||!bio){if(msg)msg.textContent='من فضلك املأ الاسم والبريد الإلكتروني والنبذة.';return}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(msg)msg.textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return}
-    state.request={developer,email,portfolio,bio,status:'قيد المراجعة',date:new Date().toISOString()};
-    if(!persist()){if(msg)msg.textContent='تعذر حفظ الطلب.';return}
-    tab='reviews';render();
-   };
-   applyButton.addEventListener('click',e=>{e.preventDefault();submitApply()});
-   apply.addEventListener('submit',e=>{e.preventDefault();submitApply()});
-  }
-
-  // Developer: Upload Initial App + Package File
-  const upload=document.getElementById('devUpload');
-  const uploadButton=document.getElementById('devUploadSubmit');
-  if(upload&&uploadButton){
-   const submitUpload=async()=>{
-    const msg=document.getElementById('devUploadMsg');
-    const name=String(upload.elements.name?.value||'').trim();
-    const type=String(upload.elements.type?.value||'تطبيق');
-    const category=String(upload.elements.category?.value||'').trim();
-    const description=String(upload.elements.description?.value||'').trim();
-    const version=String(upload.elements.version?.value||'').trim();
-    const file=upload.elements.package?.files?.[0];
-    if(!name||!category||!description||!version){if(msg)msg.textContent='من فضلك أكمل كل بيانات التطبيق.';return}
-    if(!file||!/\.(apk|aab)$/i.test(file.name)){if(msg)msg.textContent='اختر ملف APK أو AAB صحيحًا.';return}
-    if(file.size===0){if(msg)msg.textContent='الملف المختار فارغ. اختر ملفًا آخر.';return}
-    uploadButton.disabled=true;uploadButton.textContent='جارٍ حفظ التطبيق والملف...';
-    try{
-     const fileId=await window.DABIVO_CORE.savePackageBlob(file);
-     const sizeStr=(file.size/1024/1024).toFixed(2)+' MB';
-     const acc=accountData();
-     const currentUser=Array.isArray(acc.users)?acc.users.find(u=>u.email===acc.session):null;
-     state.apps.push({
-      id:'app_'+Date.now(),
-      fileId,
-      name,
-      type,
-      category,
-      description,
-      developerName:state.request?.developer||currentUser?.name||'مطور مستقل',
-      developerEmail:state.request?.email||acc.session||'',
-      downloads:0,
-      status:'قيد المراجعة',
-      date:new Date().toISOString(),
-      versions:[{
-       fileId,
-       version,
-       fileName:file.name,
-       fileSize:sizeStr,
-       uploadedAt:new Date().toISOString()
-      }]
-     });
-     if(!persist())throw new Error('تم حفظ الملف لكن تعذر حفظ بيانات التطبيق في المتصفح.');
-     tab='manage';render();
-     const mMsg=document.getElementById('manageMsg');
-     if(mMsg)mMsg.textContent='تم رفع التطبيق وملفه بنجاح وهو الآن بانتظار مراجعة الإدارة.';
-    }catch(err){if(msg)msg.textContent='لم يكتمل رفع التطبيق: '+(err?.message||'خطأ غير معروف')}
-    finally{
-     const b=document.getElementById('devUploadSubmit');
-     if(b){b.disabled=false;b.textContent='إرسال التطبيق للمراجعة'}
-    }
-   };
-   uploadButton.addEventListener('click',e=>{e.preventDefault();submitUpload()});
-   upload.addEventListener('submit',e=>{e.preventDefault();submitUpload()});
-  }
-
-  // Developer: Upload New Version + Save Package File in IndexedDB (No prompt/alert)
-  root.querySelectorAll('[data-new-version]').forEach(b=>b.onclick=()=>{
-   const i=+b.dataset.newVersion, a=state.apps[i];
-   const mMsg=document.getElementById('manageMsg');
-   const verInput=document.getElementById(`verInput_${i}`);
-   if(!a||!verInput)return;
-   const version=verInput.value.trim();
-   if(!version){
-    if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='اكتب رقم الإصدار الجديد في الخانة المخصصة أولًا (مثال: 1.1.0).'}
-    verInput.focus();
-    return;
-   }
-   const picker=document.createElement('input');
-   picker.type='file';
-   picker.accept='*/*';
-   picker.onchange=async()=>{
-    const file=picker.files?.[0];
-    if(!file)return;
-    if(!/\.(apk|aab)$/i.test(file.name)){
-     if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='اختر ملف APK أو AAB صحيحًا.'}
-     return;
-    }
-    if(file.size===0){
-     if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='الملف المختار فارغ.'}
-     return;
-    }
-    const origText=b.textContent;
-    b.disabled=true;b.textContent='جارٍ رفع وحفظ الإصدار...';
-    try{
-     const newFileId=await window.DABIVO_CORE.savePackageBlob(file);
-     const sizeStr=(file.size/1024/1024).toFixed(2)+' MB';
-     a.fileId=newFileId;
-     a.versions.push({
-      fileId:newFileId,
-      version,
-      fileName:file.name,
-      fileSize:sizeStr,
-      uploadedAt:new Date().toISOString()
-     });
-     a.status='قيد المراجعة';
-     a.note=`تم إرسال الإصدار الجديد (${version}) وبانتظار مراجعة الإدارة.`;
-     a.date=new Date().toISOString();
-     persist();
-     render();
-     const updatedMsg=document.getElementById('manageMsg');
-     if(updatedMsg){updatedMsg.style.color='#7ef5b8';updatedMsg.textContent=`تم حفظ الإصدار ${version} وملفه بنجاح وإرساله للمراجعة.`}
-    }catch(err){
-     if(mMsg){mMsg.style.color='#ff9aa9';mMsg.textContent='فشل حفظ ملف الإصدار الجديد: '+(err?.message||'خطأ غير معروف')}
-     b.disabled=false;b.textContent=origText;
-    }
-   };
-   picker.click();
-  });
  }
-
- btn.addEventListener('click',()=>{
-  tab='dashboard';
-  render();
-  window.scrollTo({top:0,behavior:'smooth'});
-  document.getElementById('nav')?.classList.remove('open');
- });
+ function versionsFor(app){return (remote.versions||[]).filter(v=>v.app_id===app.id)}
+ function render(){
+  const names=[['dashboard','لوحة المطور'],['apply','طلب الانضمام كمطور'],['upload','رفع تطبيق أو لعبة'],['manage','إدارة التطبيقات والإصدارات'],['reviews','حالة المراجعة']];if(isAdmin())names.push(['admin','لوحة الإدارة']);if(tab==='admin'&&!isAdmin())tab='dashboard';
+  let content='';
+  if(remote.error)content+=`<div class="warning" style="margin-bottom:14px">${esc(remote.error)}</div>`;
+  if(tab==='dashboard')content+=`<h2>مرحبًا بك في بوابة مطوري DABIVO</h2><p class="route-sub">الطلبات والتطبيقات متصلة الآن بقاعدة بيانات Supabase.</p><div class="dev-stats"><div class="dev-stat"><b>${remote.apps.length}</b><small>تطبيقاتك</small></div><div class="dev-stat"><b>${remote.versions.length}</b><small>الإصدارات</small></div><div class="dev-stat"><b>${statusLabel(remote.request?.status)||'—'}</b><small>حالة طلب المطور</small></div></div>`;
+  if(tab==='apply')content+=`<h2>تقديم طلب الانضمام كمطور</h2><form id="devApply" class="dev-form"><div class="dev-field"><label>اسم المطور أو الاستوديو</label><input name="developer_name" required maxlength="70" value="${esc(remote.request?.developer_name||'')}"></div><div class="dev-field"><label>البريد الإلكتروني للتواصل</label><input name="email" type="email" required value="${esc(remote.request?.email||user()?.email||'')}"></div><div class="dev-field"><label>رابط الموقع أو معرض الأعمال (اختياري)</label><input name="portfolio_url" type="url" placeholder="https://" value="${esc(remote.request?.portfolio_url||'')}"></div><div class="dev-field"><label>نبذة عنك وعن خبرتك</label><textarea name="bio" required maxlength="1200">${esc(remote.request?.bio||'')}</textarea></div><div id="devApplyMsg" class="route-sub" style="margin-bottom:8px"></div><button class="primary" id="devApplySubmit" type="submit">إرسال طلب الانضمام</button></form>${remote.request?`<p style="margin-top:15px">حالة طلبك: ${status(remote.request.status)}</p>`:''}`;
+  if(tab==='upload')content+=`<h2>رفع تطبيق أو لعبة</h2>${auth().profile?.role!=='developer'?'<div class="warning">يجب أن توافق الإدارة على طلب المطور أولًا قبل رفع التطبيقات.</div>':''}<form id="devUpload" class="dev-form"><div class="dev-field"><label>اسم التطبيق أو اللعبة</label><input name="name" required maxlength="80"></div><div class="dev-field"><label>النوع</label><select name="app_type"><option value="app">تطبيق</option><option value="game">لعبة</option></select></div><div class="dev-field"><label>التصنيف</label><input name="category" required></div><div class="dev-field"><label>وصف التطبيق</label><textarea name="description" required maxlength="1200"></textarea></div><div class="dev-field"><label>رقم الإصدار</label><input name="version" required placeholder="1.0.0"></div><div class="dev-field"><label>ملف APK أو AAB</label><input name="package" type="file" accept=".apk,.aab,application/vnd.android.package-archive" required></div><div id="devUploadMsg" class="route-sub" style="margin-bottom:8px"></div><button class="primary" id="devUploadSubmit" type="submit" ${auth().profile?.role!=='developer'?'disabled':''}>إرسال التطبيق للمراجعة</button></form>`;
+  if(tab==='manage')content+=`<h2>إدارة تطبيقاتي</h2>${remote.apps.length?remote.apps.map(a=>`<div class="dev-app"><b>${esc(a.name)}</b> ${status(a.status)}<p>${esc(a.category||'')} · ${esc(a.description||'')}</p><small>${versionsFor(a).map(v=>`الإصدار ${esc(v.version||'')} — ${esc(v.file_name||'')}`).join(' | ')||'لا توجد إصدارات'}</small></div>`).join(''):'<div class="empty-state">لا توجد تطبيقات مرتبطة بحسابك.</div>'}`;
+  if(tab==='reviews')content+=`<h2>متابعة حالة المراجعة</h2>${remote.request?`<div class="dev-app"><b>طلب المطور</b> ${status(remote.request.status)}<p>${esc(remote.request.developer_name||'')}</p></div>`:'<div class="empty-state">لم ترسل طلب مطور بعد.</div>'}${remote.apps.map(a=>`<div class="dev-app"><b>${esc(a.name)}</b> ${status(a.status)}</div>`).join('')}`;
+  if(tab==='admin'){
+   const requests=remote.allRequests||[],apps=remote.allApps||[];
+   content+=`<h2>لوحة إدارة DABIVO</h2><p class="route-sub">البيانات المعروضة هنا محمّلة مباشرة من Supabase.</p><div class="dev-stats"><div class="dev-stat"><b>${requests.length}</b><small>طلبات المطورين</small></div><div class="dev-stat"><b>${apps.length}</b><small>التطبيقات المرسلة</small></div><div class="dev-stat"><b>${apps.filter(a=>a.status==='published').length}</b><small>المنشورة</small></div></div><h3>طلبات المطورين</h3>${requests.length?requests.map(r=>`<div class="dev-app"><b>${esc(r.developer_name||'مطور')}</b> ${status(r.status)}<p>${esc(r.email||'')} · ${esc(r.bio||'')}</p><div class="account-actions"><button class="primary" data-review-request="${esc(r.id)}" data-decision="approved">الموافقة</button><button class="back-link" data-review-request="${esc(r.id)}" data-decision="rejected">رفض</button></div></div>`).join(''):'<div class="empty-state">لا توجد طلبات مطورين في قاعدة البيانات.</div>'}<h3>التطبيقات المرسلة</h3>${apps.length?apps.map(a=>{const vv=(remote.allVersions||[]).filter(v=>v.app_id===a.id);const v=vv[0]||{};const safe=vv.length>0&&vv.every(x=>x.scan_status==='clean'&&x.signature_status==='valid');return `<div class="dev-app"><b>${esc(a.name)}</b> ${status(a.status)}<p>${esc(a.category||'')} · ${esc(a.description||'')}</p><small>معرف التطبيق: ${esc(a.id)} · فحص الملف: ${esc(v.scan_status||'غير مفحوص')} · التوقيع: ${esc(v.signature_status||'غير مفحوص')}</small><div class="account-actions">${v.package_path?`<button class="back-link" data-inspect-package="${esc(v.package_path)}" data-file-name="${esc(v.file_name||a.name+'.apk')}">تنزيل نسخة خاصة للفحص</button>`:''}<button class="primary" data-review-app="${esc(a.id)}" data-status="published" ${safe?'':'disabled title="لا يمكن النشر قبل اجتياز الفحص والتحقق من التوقيع"'}>موافقة ونشر بعد الفحص</button><button class="back-link" data-review-app="${esc(a.id)}" data-status="rejected">رفض</button></div></div>`}).join(''):'<div class="empty-state">لا توجد تطبيقات مرسلة.</div>'}`;
+  }
+  root.classList.add('active');document.querySelectorAll('main.wrap > section:not(#routePage)').forEach(x=>x.style.display='none');
+  root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="devHome">← العودة للمتجر</span><h1 class="route-title">بوابة المطورين</h1><p class="route-sub">منصة إدارة المطورين في DABIVO</p></div></div><div class="dev-wrap"><aside class="dev-side">${names.map(([k,n])=>`<button data-dev-tab="${k}" class="${tab===k?'active':''}">${n}</button>`).join('')}</aside><section class="dev-main">${content}</section></div>`;
+  document.getElementById('devHome').onclick=()=>{root.classList.remove('active');document.querySelectorAll('main.wrap > section:not(#routePage)').forEach(x=>x.style.display='');window.dispatchEvent(new Event('dabivo-store-updated'))};
+  root.querySelectorAll('[data-dev-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.devTab;render()});
+  root.querySelectorAll('[data-review-request]').forEach(b=>b.onclick=async()=>{if(!isAdmin()||busy)return;busy=true;try{const {data,error}=await sb().rpc('review_developer_application',{p_application_id:b.dataset.reviewRequest,p_decision:b.dataset.decision});if(error)throw error;await loadRemote();render()}catch(e){alert('تعذر تحديث طلب المطور: '+e.message)}finally{busy=false}});
+  root.querySelectorAll('[data-inspect-package]').forEach(b=>b.onclick=async()=>{if(!isAdmin())return;const old=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز رابط آمن...';try{const {data,error}=await sb().storage.from('app-packages').createSignedUrl(b.dataset.inspectPackage,120);if(error)throw error;const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener';a.download=b.dataset.fileName||'package.apk';document.body.appendChild(a);a.click();a.remove();b.textContent='تم طلب التنزيل'}catch(e){alert('تعذر فتح ملف الفحص: '+e.message);b.textContent=old}finally{b.disabled=false}});
+  root.querySelectorAll('[data-review-app]').forEach(b=>b.onclick=async()=>{if(!isAdmin()||busy)return;if(b.dataset.status==='published'){const vv=(remote.allVersions||[]).filter(v=>v.app_id===b.dataset.reviewApp);if(!vv.length||!vv.every(v=>v.scan_status==='clean'&&v.signature_status==='valid')){alert('لا يمكن نشر التطبيق قبل فحص كل ملف APK والتأكد من صحة التوقيع.');return}}busy=true;try{const {error}=await sb().from('apps').update({status:b.dataset.status}).eq('id',b.dataset.reviewApp);if(error)throw error;await loadRemote();render()}catch(e){alert('تعذر تحديث التطبيق: '+e.message)}finally{busy=false}});
+  const apply=document.getElementById('devApply');if(apply)apply.onsubmit=async e=>{e.preventDefault();if(busy)return;const f=new FormData(apply),u=user();if(!u){msg('devApplyMsg','سجّل الدخول أولًا.');return}busy=true;const b=document.getElementById('devApplySubmit');b.disabled=true;b.textContent='جارٍ إرسال الطلب...';try{const payload={user_id:u.id,developer_name:String(f.get('developer_name')).trim(),email:String(f.get('email')).trim(),portfolio_url:String(f.get('portfolio_url')||'').trim()||null,bio:String(f.get('bio')).trim(),status:'pending'};const {error}=await sb().from('developer_applications').insert(payload);if(error)throw error;await loadRemote();msg('devApplyMsg','تم إرسال طلبك إلى لوحة الإدارة بنجاح.',false);tab='reviews';render()}catch(err){msg('devApplyMsg','فشل إرسال الطلب إلى Supabase: '+err.message)}finally{busy=false}};
+  const upload=document.getElementById('devUpload');if(upload)upload.onsubmit=async e=>{e.preventDefault();if(busy)return;const u=user(),f=new FormData(upload),file=f.get('package');if(!u||auth().profile?.role!=='developer'){msg('devUploadMsg','يجب أن تكون مسجل الدخول ومقبولًا كمطور.');return}if(!(file instanceof File)||!file.size||!/\.(apk|aab)$/i.test(file.name)){msg('devUploadMsg','اختر ملف APK أو AAB صحيحًا.');return}busy=true;const b=document.getElementById('devUploadSubmit');b.disabled=true;b.textContent='جارٍ رفع الملف...';let createdApp=null;try{const ext=file.name.split('.').pop().toLowerCase(),appId=crypto.randomUUID(),path=`${u.id}/${appId}/${Date.now()}_${file.name.replace(/[^\w.\-]/g,'_')}`;const {error:upErr}=await sb().storage.from('app-packages').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(upErr)throw upErr;const {data:app,error:appErr}=await sb().from('apps').insert({id:appId,developer_id:u.id,name:String(f.get('name')).trim(),app_type:String(f.get('app_type')),category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),status:'pending'}).select().single();if(appErr)throw appErr;createdApp=app;const {error:verErr}=await sb().from('app_versions').insert({app_id:appId,uploaded_by:u.id,version:String(f.get('version')).trim(),package_path:path,file_name:file.name,file_size:file.size,scan_status:'pending',signature_status:'pending'});if(verErr)throw verErr;await loadRemote();tab='manage';render();}catch(err){msg('devUploadMsg','فشل الرفع أو الحفظ: '+err.message+' — لم يتم نشر الملف.');}finally{busy=false;const el=document.getElementById('devUploadSubmit');if(el){el.disabled=auth().profile?.role!=='developer';el.textContent='إرسال التطبيق للمراجعة'}}};
+ }
+ async function openPortal(which){if(!user()){alert('سجّل الدخول أولًا.');return}if(which==='admin'&&!isAdmin())return;await loadRemote();tab=which;render();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('nav')?.classList.remove('open')}
+ btn.addEventListener('click',()=>openPortal('dashboard'));
+ adminBtn?.addEventListener('click',()=>openPortal('admin'));
+ function syncAdmin(){if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'}syncAdmin();window.addEventListener('dabivo-auth-change',syncAdmin);
 })();
 </script>
 
