@@ -916,7 +916,7 @@ window.DABIVO_CORE = (() => {
    if(appsResult.error)throw appsResult.error;
    const apps=appsResult.data||[];if(!apps.length)return;
    const ids=apps.map((a)=>a.id);
-   const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).eq('scan_status','clean').eq('signature_status','valid').order('created_at',{ascending:false});
+   const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).ilike('file_name','%.apk').eq('scan_status','clean').eq('signature_status','valid').order('created_at',{ascending:false});
    if(versionsResult.error)throw versionsResult.error;
    const newest=new Map();
    for(const v of (versionsResult.data||[])){if(!newest.has(v.app_id))newest.set(v.app_id,v);}
