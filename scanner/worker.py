@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DABIVO APK/AAB scanner. Secrets are read only from the worker environment."""
+"""DABIVO APK-only scanner. Secrets are read only from the worker environment."""
 import hashlib
 import json
 import os
@@ -57,16 +57,11 @@ def download_package(path, dest):
             f.write(chunk)
 
 def verify_signature(path):
-    ext = os.path.splitext(path)[1].lower()
-    if ext == ".apk":
-        tool = os.getenv("APKSIGNER", "apksigner")
-        p = subprocess.run([tool, "verify", "--verbose", path], text=True,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
-    elif ext == ".aab":
-        p = subprocess.run(["jarsigner", "-verify", "-certs", path], text=True,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
-    else:
-        return False, {"error": "Unsupported package extension"}
+    if os.path.splitext(path)[1].lower() != ".apk":
+        return False, {"error": "Only APK files are supported"}
+    tool = os.getenv("APKSIGNER", "apksigner")
+    p = subprocess.run([tool, "verify", "--verbose", path], text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
     return p.returncode == 0, {"tool_output": p.stdout[-12000:], "exit_code": p.returncode}
 
 def vt_scan(path, sha256):
@@ -122,7 +117,7 @@ def main():
     if not claimed:
         print("Job was claimed by another worker.")
         return
-    temp = "/tmp/dabivo-package" + (".aab" if path.lower().endswith(".aab") else ".apk")
+    temp = "/tmp/dabivo-package.apk"
     try:
         download_package(path, temp)
         digest = hashlib.sha256()
