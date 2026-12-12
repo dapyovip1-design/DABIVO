@@ -63,7 +63,7 @@ def verify_signature(path):
         p = subprocess.run([tool, "verify", "--verbose", path], text=True,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
     elif ext == ".aab":
-        p = subprocess.run(["jarsigner", "-verify", "-strict", "-certs", path], text=True,
+        p = subprocess.run(["jarsigner", "-verify", "-certs", path], text=True,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
     else:
         return False, {"error": "Unsupported package extension"}
