@@ -709,7 +709,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   if(remote.error)content+=`<div class="warning" style="margin-bottom:14px">${esc(remote.error)}</div>`;
   if(tab==='dashboard')content+=`<h2>مرحبًا بك في بوابة مطوري DABIVO</h2><p class="route-sub">الطلبات والتطبيقات متصلة الآن بقاعدة بيانات Supabase.</p><div class="dev-stats"><div class="dev-stat"><b>${remote.apps.length}</b><small>تطبيقاتك</small></div><div class="dev-stat"><b>${remote.versions.length}</b><small>الإصدارات</small></div><div class="dev-stat"><b>${statusLabel(remote.request?.status)||'—'}</b><small>حالة طلب المطور</small></div></div>`;
   if(tab==='apply')content+=`<h2>تقديم طلب الانضمام كمطور</h2><form id="devApply" class="dev-form"><div class="dev-field"><label>اسم المطور أو الاستوديو</label><input name="developer_name" required maxlength="70" value="${esc(remote.request?.developer_name||'')}"></div><div class="dev-field"><label>البريد الإلكتروني للتواصل</label><input name="email" type="email" required value="${esc(remote.request?.email||user()?.email||'')}"></div><div class="dev-field"><label>رابط الموقع أو معرض الأعمال (اختياري)</label><input name="portfolio_url" type="url" placeholder="https://" value="${esc(remote.request?.portfolio_url||'')}"></div><div class="dev-field"><label>نبذة عنك وعن خبرتك</label><textarea name="bio" required maxlength="1200">${esc(remote.request?.bio||'')}</textarea></div><div id="devApplyMsg" class="route-sub" style="margin-bottom:8px"></div><button class="primary" id="devApplySubmit" type="submit">إرسال طلب الانضمام</button></form>${remote.request?`<p style="margin-top:15px">حالة طلبك: ${status(remote.request.status)}</p>`:''}`;
-  if(tab==='upload')content+='<h2>رفع تطبيق أو لعبة</h2><form id="devUpload" class="dev-form"><div class="dev-field"><label>اسم التطبيق أو اللعبة</label><input name="name" required maxlength="80"></div><div class="dev-field"><label>النوع</label><select name="app_type"><option value="app">تطبيق</option><option value="game">لعبة</option></select></div><div class="dev-field"><label>التصنيف</label><input name="category" required></div><div class="dev-field"><label>وصف التطبيق</label><textarea name="description" required maxlength="1200"></textarea></div><div class="dev-field"><label>رقم الإصدار</label><input name="version" required placeholder="1.0.0"></div><div class="dev-field"><label>أيقونة التطبيق (PNG/JPG/WebP حتى 2MB)</label><input name="icon" type="file" accept="image/png,image/jpeg,image/webp" required></div><div class="dev-field"><label>صور التطبيق أو اللعبة (ارفع 4 أو 8 صور)</label><input name="screenshots" type="file" accept="image/*" multiple required><small>ارفع 4 صور بالضبط أو 8 صور بالضبط.</small></div><div class="dev-field"><label>ملف APK فقط</label><input name="package" type="file" accept=".apk,application/vnd.android.package-archive" required></div><div id="devUploadProgress" class="upload-progress active" style="display:block!important" aria-live="polite"><div class="upload-progress-top"><span id="devUploadProgressLabel">جارٍ رفع ملف APK...</span><b id="devUploadProgressPercent">0%</b></div><div class="upload-progress-track"><div id="devUploadProgressFill" class="upload-progress-fill"></div></div><small id="devUploadProgressNote" class="upload-progress-note">يتم إرسال الملف الآن.</small></div><div id="devUploadMsg" class="route-sub"></div><button class="primary" id="devUploadSubmit" type="submit">إرسال التطبيق للمراجعة</button></form>';
+  if(tab==='upload')content+='<h2>رفع تطبيق أو لعبة</h2><form id="devUpload" class="dev-form"><div class="dev-field"><label>اسم التطبيق أو اللعبة</label><input name="name" required maxlength="80"></div><div class="dev-field"><label>النوع</label><select name="app_type"><option value="app">تطبيق</option><option value="game">لعبة</option></select></div><div class="dev-field"><label>التصنيف</label><input name="category" required></div><div class="dev-field"><label>وصف التطبيق</label><textarea name="description" required maxlength="1200"></textarea></div><div class="dev-field"><label>رقم الإصدار</label><input name="version" required placeholder="1.0.0"></div><div class="dev-field"><label>أيقونة التطبيق (PNG/JPG/WebP حتى 2MB)</label><input name="icon" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="dev-field"><label>صور التطبيق أو اللعبة (ارفع 4 أو 8 صور)</label><input name="screenshots" type="file" accept="image/*" multiple><small>ارفع 4 صور بالضبط أو 8 صور بالضبط.</small></div><div class="dev-field"><label>ملف APK فقط</label><input name="package" type="file" accept=".apk,application/vnd.android.package-archive" required></div><div id="devUploadProgress" class="upload-progress active" style="display:block!important" aria-live="polite"><div class="upload-progress-top"><span id="devUploadProgressLabel">جارٍ رفع ملف APK...</span><b id="devUploadProgressPercent">0%</b></div><div class="upload-progress-track"><div id="devUploadProgressFill" class="upload-progress-fill"></div></div><small id="devUploadProgressNote" class="upload-progress-note">يتم إرسال الملف الآن.</small></div><div id="devUploadMsg" class="route-sub"></div><button class="primary" id="devUploadSubmit" type="submit">إرسال التطبيق للمراجعة</button></form>';
   if(tab==='manage')content+=`<h2>إدارة تطبيقاتي</h2>${remote.apps.length?remote.apps.map(a=>`<div class="dev-app"><b>${esc(a.name)}</b> ${status(a.status)}<p>${esc(a.category||'')} · ${esc(a.description||'')}</p><small>${versionsFor(a).map(v=>`الإصدار ${esc(v.version||'')} — ${esc(v.file_name||'')}`).join(' | ')||'لا توجد إصدارات'}</small></div>`).join(''):'<div class="empty-state">لا توجد تطبيقات مرتبطة بحسابك.</div>'}`;
   if(tab==='reviews')content+=`<h2>متابعة حالة المراجعة</h2>${remote.request?`<div class="dev-app"><b>طلب المطور</b> ${status(remote.request.status)}<p>${esc(remote.request.developer_name||'')}</p></div>`:'<div class="empty-state">لم ترسل طلب مطور بعد.</div>'}${remote.apps.map(a=>`<div class="dev-app"><b>${esc(a.name)}</b> ${status(a.status)}</div>`).join('')}`;
   if(tab==='admin'){
@@ -759,100 +759,133 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   });
   root.querySelectorAll('[data-review-app]').forEach(b=>b.onclick=async()=>{if(!isAdmin()||busy)return;if(b.dataset.status==='published'){const vv=(remote.allVersions||[]).filter(v=>v.app_id===b.dataset.reviewApp);if(!vv.length||!vv.every(v=>v.scan_status==='clean'&&v.signature_status==='valid')){alert('لا يمكن نشر التطبيق قبل فحص كل ملف APK والتأكد من صحة التوقيع.');return}}busy=true;try{const {error}=await sb().from('apps').update({status:b.dataset.status}).eq('id',b.dataset.reviewApp);if(error)throw error;await loadRemote();render()}catch(e){alert('تعذر تحديث التطبيق: '+e.message)}finally{busy=false}});
   const apply=document.getElementById('devApply');if(apply)apply.onsubmit=async e=>{e.preventDefault();if(busy)return;const f=new FormData(apply),u=user();if(!u){msg('devApplyMsg','سجّل الدخول أولًا.');return}busy=true;const b=document.getElementById('devApplySubmit');b.disabled=true;b.textContent='جارٍ إرسال الطلب...';try{const payload={user_id:u.id,developer_name:String(f.get('developer_name')).trim(),email:String(f.get('email')).trim(),portfolio_url:String(f.get('portfolio_url')||'').trim()||null,bio:String(f.get('bio')).trim(),status:'pending'};const {error}=await sb().from('developer_applications').insert(payload);if(error)throw error;await loadRemote();msg('devApplyMsg','تم إرسال طلبك إلى لوحة الإدارة بنجاح.',false);tab='reviews';render()}catch(err){msg('devApplyMsg','فشل إرسال الطلب إلى Supabase: '+err.message)}finally{busy=false}};
-  const upload=document.getElementById('devUpload');if(upload)upload.onsubmit=async e=>{
-   e.preventDefault();if(busy)return;
-   const u=user(),f=new FormData(upload),file=f.get('package'),iconFile=f.get('icon'),shots=f.getAll('screenshots').filter(x=>x instanceof File&&x.size);
-   if(!u||auth().profile?.role!=='developer'){msg('devUploadMsg','يجب أن تكون مسجل الدخول ومقبولًا كمطور.');return}
-   if(!(file instanceof File)||!file.size||!/\.apk$/i.test(file.name)){msg('devUploadMsg','اختر ملف APK صحيحًا.');return}
-   if(!(iconFile instanceof File)||!iconFile.type.startsWith('image/')||iconFile.size>2*1024*1024){msg('devUploadMsg','ارفع أيقونة صورة صحيحة لا يتجاوز حجمها 2MB.');return}
-    if(![4,8].includes(shots.length)){msg('devUploadMsg','يجب اختيار 4 أو 8 صور بالضبط.');return}
-   busy=true;const b=document.getElementById('devUploadSubmit');b.disabled=true;b.textContent='جارٍ تجهيز الرفع...';
-   const progressBox=document.getElementById('devUploadProgress');
-   const progressFill=document.getElementById('devUploadProgressFill');
-   const progressPercent=document.getElementById('devUploadProgressPercent');
-   const progressLabel=document.getElementById('devUploadProgressLabel');
-   const progressNote=document.getElementById('devUploadProgressNote');
-   progressBox?.classList.add('active');
-   if(progressFill)progressFill.style.width='0%';
-   if(progressPercent)progressPercent.textContent='0%';
-   if(progressLabel)progressLabel.textContent='جارٍ تجهيز التطبيق للرفع...';
-   if(progressNote)progressNote.textContent='يتم الآن رفع الأيقونة والصور أولًا، ثم يبدأ عداد ملف APK.';
-   try{
-    const client=sb(),appId=crypto.randomUUID(),stamp=Date.now();
-    const ext=x=>(x.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
-    const uploadImage=async(image,path)=>{
-      const imageExt=ext(image);
-      const imageType=image.type||'application/octet-stream';
-      const up=await client.storage.from('app-images').upload(path,image,{upsert:false,contentType:imageType});
-     if(up.error)throw up.error;
-     return client.storage.from('app-images').getPublicUrl(path).data.publicUrl;
-    };
-    if(progressLabel)progressLabel.textContent='جارٍ رفع الأيقونة والصور بالتوازي...';
-    if(progressNote)progressNote.textContent='يتم رفع ملفات الصور معًا بدل انتظار كل صورة على حدة.';
-    const imageJobs=[
-     uploadImage(iconFile,u.id+'/'+appId+'/icon-'+stamp+'.'+ext(iconFile)),
-     ...shots.map((shot,n)=>uploadImage(shot,u.id+'/'+appId+'/screen-'+(n+1)+'-'+stamp+'.'+ext(shot)))
-    ];
-    const imageResults=await Promise.all(imageJobs);
-    const iconUrl=imageResults[0];
-    const screenshotUrls=imageResults.slice(1);
-    const appInsert=await client.from('apps').insert({
-     id:appId,developer_id:u.id,name:String(f.get('name')).trim(),app_type:String(f.get('app_type')),
-     category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),
-     icon_url:iconUrl,screenshots:screenshotUrls,status:'pending'
-    }).select().single();
-    if(appInsert.error)throw appInsert.error;
-
-    // Store the new APK on Google Drive. The Edge Function inserts app_versions.
-    const {data:sessionData,error:sessionError}=await client.auth.getSession();
-    if(sessionError||!sessionData?.session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
-    const driveForm=new FormData();
-    driveForm.append('app_id',appId);
-    driveForm.append('file',file,file.name);
-    driveForm.append('version',String(f.get('version')).trim());
-    driveForm.append('version_name',String(f.get('version')).trim());
-    if(progressLabel)progressLabel.textContent='جارٍ رفع ملف APK...';
-    if(progressNote)progressNote.textContent='بدأ إرسال ملف APK إلى خادم الرفع. النسبة الآن تخص بيانات الرفع الفعلية.';
-    b.textContent='جارٍ رفع ملف APK...';
-    const driveResult=await new Promise((resolve,reject)=>{
-     const xhr=new XMLHttpRequest();
-     xhr.open('POST','https://livqlruetqjoxpoyaios.supabase.co/functions/v1/google-drive-upload');
-     xhr.setRequestHeader('Authorization','Bearer '+sessionData.session.access_token);
-     xhr.setRequestHeader('apikey','sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV');
-     xhr.upload.onprogress=event=>{
-      if(!event.lengthComputable)return;
-      const percent=Math.min(100,Math.round((event.loaded/event.total)*100));
-      if(progressFill)progressFill.style.width=percent+'%';
-      if(progressPercent)progressPercent.textContent=percent+'%';
-      if(progressLabel)progressLabel.textContent=percent>=100?'اكتمل إرسال الملف':'جارٍ رفع ملف APK...';
-      if(progressNote)progressNote.textContent=percent>=100?'اكتمل إرسال الملف من الجهاز، جارٍ حفظه على Google Drive والتحقق من نجاح العملية...':'تم إرسال '+(event.loaded/1048576).toFixed(1)+' من '+(event.total/1048576).toFixed(1)+' MB';
-      if(percent>=100)b.textContent='جارٍ حفظ الملف على Google Drive...';
-     };
-     xhr.onload=()=>{
-      let result={};
-      try{result=JSON.parse(xhr.responseText||'{}')}catch(_){result={error:(xhr.responseText||'').slice(0,400)}}
-      if(xhr.status>=200&&xhr.status<300)resolve(result);
-      else reject(new Error(result.error||result.message||'فشل رفع ملف APK إلى Google Drive.'));
-     };
-     xhr.onerror=()=>reject(new Error('انقطع الاتصال أثناء رفع ملف APK.'));
-     xhr.onabort=()=>reject(new Error('تم إلغاء رفع ملف APK.'));
-     xhr.send(driveForm);
-    });
-    if(driveResult.success!==true){
-     throw new Error(driveResult.error||driveResult.message||'فشل رفع ملف APK إلى Google Drive. لم يتم إنشاء سجل الإصدار.');
-    }
-    if(progressFill)progressFill.style.width='100%';
-    if(progressPercent)progressPercent.textContent='100%';
-    if(progressLabel)progressLabel.textContent='اكتمل رفع الملف بنجاح';
-    if(progressNote)progressNote.textContent='تم حفظ الملف على Google Drive وإنشاء سجل الإصدار.';
-    await loadRemote();tab='manage';render();
-   }catch(err){
-    if(progressLabel)progressLabel.textContent='تعذر إكمال الرفع';
-    if(progressNote)progressNote.textContent='توقف الرفع: '+err.message;
-    msg('devUploadMsg','فشل الرفع أو الحفظ: '+err.message+' — لم يتم نشر التطبيق.');
+  const upload=document.getElementById('devUpload');
+  if(upload){
+   const resumeKey='dabivo_apk_upload_'+(user()?.id||'guest');
+   let saved=null;
+   try{saved=JSON.parse(localStorage.getItem(resumeKey)||'null')}catch(_){saved=null}
+   const iconInput=upload.querySelector('[name="icon"]'),shotsInput=upload.querySelector('[name="screenshots"]');
+   if(saved&&saved.userId===user()?.id&&saved.appId&&saved.fileName&&saved.fileSize){
+    const nameInput=upload.querySelector('[name="name"]'),typeInput=upload.querySelector('[name="app_type"]'),catInput=upload.querySelector('[name="category"]'),descInput=upload.querySelector('[name="description"]'),versionInput=upload.querySelector('[name="version"]');
+    if(nameInput)nameInput.value=saved.name||'';
+    if(typeInput)typeInput.value=saved.appType||'app';
+    if(catInput)catInput.value=saved.category||'';
+    if(descInput)descInput.value=saved.description||'';
+    if(versionInput)versionInput.value=saved.version||'';
+    if(iconInput)iconInput.required=false;
+    if(shotsInput)shotsInput.required=false;
+    const note=document.getElementById('devUploadProgressNote');
+    if(note)note.textContent='يوجد رفع محفوظ لهذا التطبيق. اختر ملف APK نفسه بنفس الاسم والحجم لاستكمال الرفع من آخر نقطة محفوظة. لا تحتاج لإعادة رفع الأيقونة أو الصور.';
+    const label=document.getElementById('devUploadProgressLabel');
+    if(label)label.textContent='يوجد رفع سابق قابل للاستكمال';
    }
-   finally{busy=false;const el=document.getElementById('devUploadSubmit');if(el){el.disabled=auth().profile?.role!=='developer';el.textContent='إرسال التطبيق للمراجعة'}}
-  };
+   upload.onsubmit=async e=>{
+    e.preventDefault();if(busy)return;
+    const u=user(),f=new FormData(upload),file=f.get('package'),iconFile=f.get('icon'),shots=f.getAll('screenshots').filter(x=>x instanceof File&&x.size);
+    if(!u||auth().profile?.role!=='developer'){msg('devUploadMsg','يجب أن تكون مسجل الدخول ومقبولًا كمطور.');return}
+    if(!(file instanceof File)||!file.size||!/\.apk$/i.test(file.name)){msg('devUploadMsg','اختر ملف APK صحيحًا.');return}
+    const resuming=!!(saved&&saved.userId===u.id&&saved.appId&&saved.fileName===file.name&&Number(saved.fileSize)===file.size);
+    if(saved&&saved.userId===u.id&&!resuming){
+     msg('devUploadMsg','هناك رفع محفوظ لملف مختلف. اختر نفس ملف APK السابق بالاسم والحجم، أو امسح جلسة الاستكمال من زر إلغاء الرفع المحفوظ.');
+     return;
+    }
+    if(!resuming){
+     if(!(iconFile instanceof File)||!iconFile.type.startsWith('image/')||iconFile.size>2*1024*1024){msg('devUploadMsg','ارفع أيقونة صورة صحيحة لا يتجاوز حجمها 2MB.');return}
+     if(![4,8].includes(shots.length)){msg('devUploadMsg','يجب اختيار 4 أو 8 صور بالضبط.');return}
+    }
+    busy=true;const b=document.getElementById('devUploadSubmit');b.disabled=true;b.textContent=resuming?'جارٍ استكمال الرفع...':'جارٍ تجهيز الرفع...';
+    const progressBox=document.getElementById('devUploadProgress'),progressFill=document.getElementById('devUploadProgressFill'),progressPercent=document.getElementById('devUploadProgressPercent'),progressLabel=document.getElementById('devUploadProgressLabel'),progressNote=document.getElementById('devUploadProgressNote');
+    progressBox?.classList.add('active');if(progressFill)progressFill.style.width='0%';if(progressPercent)progressPercent.textContent='0%';
+    if(progressLabel)progressLabel.textContent=resuming?'جارٍ استعادة جلسة الرفع...':'جارٍ تجهيز التطبيق للرفع...';
+    if(progressNote)progressNote.textContent='يمكنك العودة إلى الصفحة لاحقًا واختيار ملف APK نفسه لاستكمال الرفع. استمرار العمل بالخلفية أثناء إغلاق المتصفح غير مضمون.';
+    const api='https://livqlruetqjoxpoyaios.supabase.co/functions/v1/google-drive-upload';
+    const client=sb();
+    const getSession=async()=>{const {data,error}=await client.auth.getSession();if(error||!data?.session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');return data.session};
+    const callJson=async(payload)=>{
+     const session=await getSession();
+     const response=await fetch(api,{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},body:JSON.stringify(payload)});
+     let data={};try{data=await response.json()}catch(_){}
+     if(!response.ok||data.success===false)throw new Error(data.error||data.message||('فشل طلب الرفع ('+response.status+').'));
+     return data;
+    };
+    const savePending=()=>{try{localStorage.setItem(resumeKey,JSON.stringify(saved))}catch(_){throw new Error('تعذر حفظ بيانات الاستكمال على هذا الجهاز. لا تغلق الصفحة قبل انتهاء الرفع.')}};
+    const setProgress=(offset,total)=>{
+     const pct=total?Math.min(100,Math.floor(offset/total*100)):0;
+     if(progressFill)progressFill.style.width=pct+'%';
+     if(progressPercent)progressPercent.textContent=pct+'%';
+     if(progressLabel)progressLabel.textContent=pct>=100?'اكتمل إرسال أجزاء الملف':'جارٍ رفع ملف APK...';
+     if(progressNote)progressNote.textContent='تم رفع '+(offset/1048576).toFixed(1)+' من '+(total/1048576).toFixed(1)+' MB إلى Google Drive.';
+     b.textContent=pct>=100?'جارٍ تأكيد حفظ الملف...':'جارٍ رفع ملف APK...';
+    };
+    try{
+     if(!resuming){
+      const appId=crypto.randomUUID(),stamp=Date.now(),version=String(f.get('version')).trim();
+      const ext=x=>(x.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
+      const uploadImage=async(image,path)=>{
+       const up=await client.storage.from('app-images').upload(path,image,{upsert:false,contentType:image.type||'application/octet-stream'});
+       if(up.error)throw up.error;
+       return client.storage.from('app-images').getPublicUrl(path).data.publicUrl;
+      };
+      if(progressLabel)progressLabel.textContent='جارٍ رفع الأيقونة والصور...';
+      const imageResults=await Promise.all([
+       uploadImage(iconFile,u.id+'/'+appId+'/icon-'+stamp+'.'+ext(iconFile)),
+       ...shots.map((shot,n)=>uploadImage(shot,u.id+'/'+appId+'/screen-'+(n+1)+'-'+stamp+'.'+ext(shot)))
+      ]);
+      const appInsert=await client.from('apps').insert({
+       id:appId,developer_id:u.id,name:String(f.get('name')).trim(),app_type:String(f.get('app_type')),
+       category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),
+       icon_url:imageResults[0],screenshots:imageResults.slice(1),status:'pending'
+      }).select().single();
+      if(appInsert.error)throw appInsert.error;
+      saved={userId:u.id,appId,sessionId:null,fileName:file.name,fileSize:file.size,version,versionName:version,name:String(f.get('name')).trim(),appType:String(f.get('app_type')),category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),createdAt:Date.now()};
+      savePending();
+     }
+     if(!saved.sessionId){
+      if(progressLabel)progressLabel.textContent='جارٍ إنشاء جلسة رفع قابلة للاستكمال...';
+      const started=await callJson({action:'start',app_id:saved.appId,version:saved.version,version_name:saved.versionName||saved.version,file_name:saved.fileName,file_size:saved.fileSize,mime_type:'application/vnd.android.package-archive'});
+      saved.sessionId=started.session_id||started.sessionId||started.id;
+      if(!saved.sessionId)throw new Error('لم يرجع خادم الرفع معرف جلسة الاستكمال.');
+      savePending();
+     }
+     if(progressLabel)progressLabel.textContent='جارٍ التحقق من آخر جزء محفوظ...';
+     let status=await callJson({action:'status',session_id:saved.sessionId});
+     let offset=Number(status.next_offset??status.nextOffset??status.offset??0);
+     if(!Number.isFinite(offset)||offset<0||offset>file.size)throw new Error('أعاد خادم الرفع موضع استكمال غير صالح.');
+     if(offset>0&&progressNote)progressNote.textContent='تم العثور على '+(offset/1048576).toFixed(1)+' MB مرفوعة مسبقًا. سيتم استكمال الباقي.';
+     const chunkSize=8*1024*1024;
+     while(offset<file.size){
+      const endExclusive=Math.min(offset+chunkSize,file.size),chunk=file.slice(offset,endExclusive),session=await getSession();
+      const response=await fetch(api,{method:'POST',headers:{
+       'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV',
+       'Content-Type':'application/octet-stream','x-upload-session':saved.sessionId,
+       'x-upload-start':String(offset),'x-upload-end':String(endExclusive-1),'x-upload-total':String(file.size)
+      },body:chunk});
+      let chunkResult={};try{chunkResult=await response.json()}catch(_){}
+      if(!response.ok||chunkResult.success===false)throw new Error(chunkResult.error||chunkResult.message||'انقطع رفع أحد أجزاء الملف. أعد المحاولة لاستكماله.');
+      const confirmed=Number(chunkResult.next_offset??chunkResult.nextOffset??chunkResult.offset??endExclusive);
+      if(!Number.isFinite(confirmed)||confirmed<=offset||confirmed>file.size)throw new Error('لم يؤكد Google Drive استلام الجزء الحالي. أعد المحاولة لاستعادة موضع الرفع.');
+      offset=confirmed;setProgress(offset,file.size);
+      await new Promise(resolve=>setTimeout(resolve,0));
+     }
+     if(progressLabel)progressLabel.textContent='جارٍ إنهاء الرفع والتحقق من الملف...';
+     if(progressNote)progressNote.textContent='اكتمل إرسال كل الأجزاء. يجري الآن إنشاء سجل الإصدار بعد تأكيد حفظ الملف.';
+     const finished=await callJson({action:'finish',session_id:saved.sessionId});
+     if(finished.success!==true)throw new Error(finished.error||finished.message||'لم يؤكد الخادم اكتمال حفظ ملف APK.');
+     localStorage.removeItem(resumeKey);saved=null;
+     if(progressFill)progressFill.style.width='100%';if(progressPercent)progressPercent.textContent='100%';
+     if(progressLabel)progressLabel.textContent='اكتمل رفع الملف بنجاح';
+     if(progressNote)progressNote.textContent='تم حفظ الملف على Google Drive وإنشاء سجل الإصدار. سيظل الفحص والتوقيع قيد المراجعة.';
+     await loadRemote();tab='manage';render();
+    }catch(err){
+     if(progressLabel)progressLabel.textContent='توقف الرفع ويمكن استكماله';
+     if(progressNote)progressNote.textContent='لم يكتمل الرفع: '+err.message+' — احتفظ بنفس ملف APK ثم أعد اختياره واضغط استكمال الرفع.';
+     msg('devUploadMsg','توقف الرفع: '+err.message+' — لم يتم نشر التطبيق. بيانات جلسة الاستكمال محفوظة على هذا الجهاز إذا تم إنشاء الجلسة.');
+    }finally{
+     busy=false;const el=document.getElementById('devUploadSubmit');
+     if(el){el.disabled=auth().profile?.role!=='developer';el.textContent='إرسال التطبيق للمراجعة'}
+    }
+   };
+  }
  }
  async function openPortal(which){if(!user()){alert('سجّل الدخول أولًا.');return}if(which==='admin'&&!isAdmin())return;await loadRemote();tab=which;render();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('nav')?.classList.remove('open')}
  btn.addEventListener('click',()=>openPortal('dashboard'));
