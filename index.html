@@ -700,13 +700,16 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    if(!u||auth().profile?.role!=='developer'){msg('devUploadMsg','يجب أن تكون مسجل الدخول ومقبولًا كمطور.');return}
    if(!(file instanceof File)||!file.size||!/\.apk$/i.test(file.name)){msg('devUploadMsg','اختر ملف APK صحيحًا.');return}
    if(!(iconFile instanceof File)||!iconFile.type.startsWith('image/')||iconFile.size>2*1024*1024){msg('devUploadMsg','ارفع أيقونة صورة صحيحة لا يتجاوز حجمها 2MB.');return}
-   if(![4,8].includes(shots.length)||shots.some(x=>!x.type.startsWith('image/'))){msg('devUploadMsg','يجب رفع 4 أو 8 صور بصيغ صور صحيحة.');return}
+   const isImage=x=>/^image\/(png|jpeg|webp)$/i.test(x.type||'')||/\.(png|jpe?g|webp)$/i.test(x.name||'');
+   if(![4,8].includes(shots.length)||shots.some(x=>!isImage(x))){msg('devUploadMsg','اختر 4 أو 8 صور بصيغة JPG أو PNG أو WebP.');return}
    busy=true;const b=document.getElementById('devUploadSubmit');b.disabled=true;b.textContent='جارٍ رفع التطبيق والصور...';
    try{
     const client=sb(),appId=crypto.randomUUID(),stamp=Date.now();
     const ext=x=>(x.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
     const uploadImage=async(image,path)=>{
-     const up=await client.storage.from('app-images').upload(path,image,{upsert:false,contentType:image.type});
+      const imageExt=ext(image);
+      const imageType=image.type||({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}[imageExt]||'application/octet-stream');
+      const up=await client.storage.from('app-images').upload(path,image,{upsert:false,contentType:imageType});
      if(up.error)throw up.error;
      return client.storage.from('app-images').getPublicUrl(path).data.publicUrl;
     };
