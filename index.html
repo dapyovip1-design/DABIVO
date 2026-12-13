@@ -760,7 +760,17 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    if(!(file instanceof File)||!file.size||!/\.apk$/i.test(file.name)){msg('devUploadMsg','اختر ملف APK صحيحًا.');return}
    if(!(iconFile instanceof File)||!iconFile.type.startsWith('image/')||iconFile.size>2*1024*1024){msg('devUploadMsg','ارفع أيقونة صورة صحيحة لا يتجاوز حجمها 2MB.');return}
     if(![4,8].includes(shots.length)){msg('devUploadMsg','يجب اختيار 4 أو 8 صور بالضبط.');return}
-   busy=true;const b=document.getElementById('devUploadSubmit');b.disabled=true;b.textContent='جارٍ رفع التطبيق والصور...';
+   busy=true;const b=document.getElementById('devUploadSubmit');b.disabled=true;b.textContent='جارٍ تجهيز الرفع...';
+   const progressBox=document.getElementById('devUploadProgress');
+   const progressFill=document.getElementById('devUploadProgressFill');
+   const progressPercent=document.getElementById('devUploadProgressPercent');
+   const progressLabel=document.getElementById('devUploadProgressLabel');
+   const progressNote=document.getElementById('devUploadProgressNote');
+   progressBox?.classList.add('active');
+   if(progressFill)progressFill.style.width='0%';
+   if(progressPercent)progressPercent.textContent='0%';
+   if(progressLabel)progressLabel.textContent='جارٍ تجهيز التطبيق للرفع...';
+   if(progressNote)progressNote.textContent='يتم الآن رفع الأيقونة والصور أولًا، ثم يبدأ عداد ملف APK.';
    try{
     const client=sb(),appId=crypto.randomUUID(),stamp=Date.now();
     const ext=x=>(x.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
@@ -791,16 +801,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     driveForm.append('file',file,file.name);
     driveForm.append('version',String(f.get('version')).trim());
     driveForm.append('version_name',String(f.get('version')).trim());
-    const progressBox=document.getElementById('devUploadProgress');
-    const progressFill=document.getElementById('devUploadProgressFill');
-    const progressPercent=document.getElementById('devUploadProgressPercent');
-    const progressLabel=document.getElementById('devUploadProgressLabel');
-    const progressNote=document.getElementById('devUploadProgressNote');
-    progressBox?.classList.add('active');
-    if(progressFill)progressFill.style.width='0%';
-    if(progressPercent)progressPercent.textContent='0%';
     if(progressLabel)progressLabel.textContent='جارٍ رفع ملف APK...';
-    if(progressNote)progressNote.textContent='يتم إرسال الملف إلى خادم الرفع.';
+    if(progressNote)progressNote.textContent='بدأ إرسال ملف APK إلى خادم الرفع. النسبة الآن تخص بيانات الرفع الفعلية.';
     b.textContent='جارٍ رفع ملف APK...';
     const driveResult=await new Promise((resolve,reject)=>{
      const xhr=new XMLHttpRequest();
@@ -813,7 +815,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
       if(progressFill)progressFill.style.width=percent+'%';
       if(progressPercent)progressPercent.textContent=percent+'%';
       if(progressLabel)progressLabel.textContent=percent>=100?'اكتمل إرسال الملف':'جارٍ رفع ملف APK...';
-      if(progressNote)progressNote.textContent=percent>=100?'وصل الملف إلى خادم الرفع، جارٍ حفظه على Google Drive...':'تم إرسال '+(event.loaded/1048576).toFixed(1)+' من '+(event.total/1048576).toFixed(1)+' MB';
+      if(progressNote)progressNote.textContent=percent>=100?'اكتمل إرسال الملف من الجهاز، جارٍ حفظه على Google Drive والتحقق من نجاح العملية...':'تم إرسال '+(event.loaded/1048576).toFixed(1)+' من '+(event.total/1048576).toFixed(1)+' MB';
       if(percent>=100)b.textContent='جارٍ حفظ الملف على Google Drive...';
      };
      xhr.onload=()=>{
@@ -834,7 +836,11 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     if(progressLabel)progressLabel.textContent='اكتمل رفع الملف بنجاح';
     if(progressNote)progressNote.textContent='تم حفظ الملف على Google Drive وإنشاء سجل الإصدار.';
     await loadRemote();tab='manage';render();
-   }catch(err){msg('devUploadMsg','فشل الرفع أو الحفظ: '+err.message+' — لم يتم نشر التطبيق.')}
+   }catch(err){
+    if(progressLabel)progressLabel.textContent='تعذر إكمال الرفع';
+    if(progressNote)progressNote.textContent='توقف الرفع: '+err.message;
+    msg('devUploadMsg','فشل الرفع أو الحفظ: '+err.message+' — لم يتم نشر التطبيق.');
+   }
    finally{busy=false;const el=document.getElementById('devUploadSubmit');if(el){el.disabled=auth().profile?.role!=='developer';el.textContent='إرسال التطبيق للمراجعة'}}
   };
  }
