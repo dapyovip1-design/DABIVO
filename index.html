@@ -797,11 +797,15 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
      if(up.error)throw up.error;
      return client.storage.from('app-images').getPublicUrl(path).data.publicUrl;
     };
-    const iconUrl=await uploadImage(iconFile,u.id+'/'+appId+'/icon-'+stamp+'.'+ext(iconFile));
-    const screenshotUrls=[];
-    for(let n=0;n<shots.length;n++){
-     screenshotUrls.push(await uploadImage(shots[n],u.id+'/'+appId+'/screen-'+(n+1)+'-'+stamp+'.'+ext(shots[n])));
-    }
+    if(progressLabel)progressLabel.textContent='جارٍ رفع الأيقونة والصور بالتوازي...';
+    if(progressNote)progressNote.textContent='يتم رفع ملفات الصور معًا بدل انتظار كل صورة على حدة.';
+    const imageJobs=[
+     uploadImage(iconFile,u.id+'/'+appId+'/icon-'+stamp+'.'+ext(iconFile)),
+     ...shots.map((shot,n)=>uploadImage(shot,u.id+'/'+appId+'/screen-'+(n+1)+'-'+stamp+'.'+ext(shot)))
+    ];
+    const imageResults=await Promise.all(imageJobs);
+    const iconUrl=imageResults[0];
+    const screenshotUrls=imageResults.slice(1);
     const appInsert=await client.from('apps').insert({
      id:appId,developer_id:u.id,name:String(f.get('name')).trim(),app_type:String(f.get('app_type')),
      category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),
