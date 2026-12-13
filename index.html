@@ -740,20 +740,36 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     for(let n=0;n<shots.length;n++){
      screenshotUrls.push(await uploadImage(shots[n],u.id+'/'+appId+'/screen-'+(n+1)+'-'+stamp+'.'+ext(shots[n])));
     }
-    const packagePath=u.id+'/'+appId+'/'+stamp+'_'+file.name.replace(/[^\w.\-]/g,'_');
-    const packageUpload=await client.storage.from('app-packages').upload(packagePath,file,{upsert:false,contentType:file.type||'application/vnd.android.package-archive'});
-    if(packageUpload.error)throw packageUpload.error;
     const appInsert=await client.from('apps').insert({
      id:appId,developer_id:u.id,name:String(f.get('name')).trim(),app_type:String(f.get('app_type')),
      category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),
      icon_url:iconUrl,screenshots:screenshotUrls,status:'pending'
     }).select().single();
     if(appInsert.error)throw appInsert.error;
-    const verInsert=await client.from('app_versions').insert({
-     app_id:appId,uploaded_by:u.id,version:String(f.get('version')).trim(),version_name:String(f.get('version')).trim(),
-     package_path:packagePath,file_name:file.name,file_size:file.size,scan_status:'pending',signature_status:'pending'
+
+    // Store the new APK on Google Drive. The Edge Function inserts app_versions.
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    if(sessionError||!sessionData?.session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
+    const driveForm=new FormData();
+    driveForm.append('app_id',appId);
+    driveForm.append('file',file,file.name);
+    driveForm.append('version',String(f.get('version')).trim());
+    driveForm.append('version_name',String(f.get('version')).trim());
+    const driveResponse=await fetch('https://livqlruetqjoxpoyaios.supabase.co/functions/v1/google-drive-upload',{
+     method:'POST',
+     headers:{
+      'Authorization':'Bearer '+sessionData.session.access_token,
+      'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV'
+     },
+     body:driveForm
     });
-    if(verInsert.error)throw verInsert.error;
+    const driveType=driveResponse.headers.get('content-type')||'';
+    let driveResult={};
+    if(driveType.includes('application/json'))driveResult=await driveResponse.json();
+    else {const driveText=await driveResponse.text();if(driveText)driveResult={error:driveText.slice(0,400)};}
+    if(!driveResponse.ok||driveResult.success!==true){
+     throw new Error(driveResult.error||driveResult.message||'فشل رفع ملف APK إلى Google Drive. لم يتم إنشاء سجل الإصدار.');
+    }
     await loadRemote();tab='manage';render();
    }catch(err){msg('devUploadMsg','فشل الرفع أو الحفظ: '+err.message+' — لم يتم نشر التطبيق.')}
    finally{busy=false;const el=document.getElementById('devUploadSubmit');if(el){el.disabled=auth().profile?.role!=='developer';el.textContent='إرسال التطبيق للمراجعة'}}
