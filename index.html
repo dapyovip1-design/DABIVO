@@ -609,15 +609,38 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    try{
     const client=window.DABIVO_SUPABASE;
     if(!client)throw new Error('خدمة المتجر غير متاحة.');
-    const result=await client.functions.invoke('secure-app-download',{body:{version_id:versionId}});
-    if(result.error)throw result.error;
-    const data=result.data;
-    if(!data?.success||!data?.download_url)throw new Error(data?.error||'تعذر إنشاء رابط التنزيل الآمن.');
-    const link=document.createElement('a');link.href=data.download_url;link.download=fileName||'application.apk';link.rel='noopener';
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    if(sessionError||!sessionData?.session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
+    const response=await fetch('https://livqlruetqjoxpoyaios.supabase.co/functions/v1/secure-app-download',{
+     method:'POST',
+     headers:{'Authorization':'Bearer '+sessionData.session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},
+     body:JSON.stringify({version_id:versionId})
+    });
+    const contentType=response.headers.get('content-type')||'';
+    if(!response.ok){
+     let message='تعذر تنزيل الملف.';
+     if(contentType.includes('application/json')){const err=await response.json();message=err?.error||message;}
+     else {const errText=await response.text();if(errText)message=errText.slice(0,250);}
+     throw new Error(message);
+    }
+    let downloadHref='';
+    let temporaryUrl='';
+    if(contentType.includes('application/json')){
+     const data=await response.json();
+     if(!data?.success||!data?.download_url)throw new Error(data?.error||'تعذر إنشاء رابط التنزيل الآمن.');
+     downloadHref=data.download_url;
+    }else{
+     const fileBlob=await response.blob();
+     if(!fileBlob.size)throw new Error('الملف الذي تم استلامه فارغ.');
+     temporaryUrl=URL.createObjectURL(fileBlob);
+     downloadHref=temporaryUrl;
+    }
+    const link=document.createElement('a');link.href=downloadHref;link.download=fileName||'application.apk';link.rel='noopener';
     document.body.appendChild(link);link.click();link.remove();
+    if(temporaryUrl)setTimeout(()=>URL.revokeObjectURL(temporaryUrl),60000);
     db.downloads.push({email:db.session,slug,name:a?.name||slug,date:new Date().toISOString()});save();
     dl.textContent='✓ تم تجهيز التنزيل';
-    if(statusEl)statusEl.textContent='تم التحقق من الإصدار وبدء التنزيل. رابط التنزيل صالح لمدة دقيقتين.';
+    if(statusEl)statusEl.textContent='تم التحقق من الإصدار وبدء التنزيل.';
    }catch(err){dl.textContent=origText;if(statusEl){statusEl.style.color='#ff9aa9';statusEl.textContent='تعذر التنزيل: '+(err?.message||'خطأ غير معروف')}}
    finally{dl.disabled=false;}
    return;
