@@ -16,7 +16,7 @@ button{cursor:pointer}
 .wrap{width:min(1180px,calc(100% - 36px));margin:auto}
 
 /* Header & Navigation */
-header{position:sticky;top:0;z-index:10;background:#080d18eF;backdrop-filter:blur(16px);border-bottom:1px solid #263750}
+header{position:sticky;top:0;z-index:10;background:#080d18eF;backdrop-filter:none;border-bottom:1px solid #263750}
 .bar{height:72px;display:flex;align-items:center;gap:28px}
 .brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font-size:25px;font-weight:900;letter-spacing:.4px}
 .brand b{color:var(--cyan)}
@@ -673,25 +673,41 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  async function loadRemote(){
   const client=sb();
   if(!client){remote={ownerId:null,request:null,apps:[],versions:[],error:'خدمة الحسابات غير متاحة.'};return}
-  // Read the authenticated Supabase identity directly; never trust cached/local account data.
+  // Validate the current identity once, then fetch independent datasets in parallel.
   const {data:authData,error:authError}=await client.auth.getUser();
   const u=authData?.user||null;
   if(authError||!u){remote={ownerId:null,request:null,apps:[],versions:[],error:'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.'};return}
-  // Clear all previous-account data before any network request for the new account.
   remote={ownerId:u.id,request:null,apps:[],versions:[],users:0,error:''};
-  const rq=await client.from('developer_applications').select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);
-  if(rq.error)remote.error='تعذر قراءة طلب المطورين: '+rq.error.message; else remote.request=rq.data?.[0]||null;
-  let aq=client.from('apps').select('*').order('created_at',{ascending:false});
-  if(!isAdmin())aq=aq.eq('developer_id',u.id);
-  const ar=await aq;
-  if(ar.error)remote.error+=(remote.error?' | ':'')+'تعذر قراءة التطبيقات: '+ar.error.message; else remote.apps=ar.data||[];
-  if(remote.apps.length){const ids=remote.apps.map(a=>a.id);const vr=await client.from('app_versions').select('*').in('app_id',ids).order('created_at',{ascending:false});if(vr.error)remote.error+=(remote.error?' | ':'')+'تعذر قراءة الإصدارات: '+vr.error.message;else remote.versions=vr.data||[];}
-  if(isAdmin()){
-   const rqAll=await client.from('developer_applications').select('*').order('created_at',{ascending:false});
-   if(!rqAll.error)remote.allRequests=rqAll.data||[];else remote.error+=(remote.error?' | ':'')+'طلبات الإدارة: '+rqAll.error.message;
-   const appAll=await client.from('apps').select('*').order('created_at',{ascending:false});
-   if(!appAll.error)remote.allApps=appAll.data||[];else remote.error+=(remote.error?' | ':'')+'تطبيقات الإدارة: '+appAll.error.message;
-   const allVer=await client.from('app_versions').select('*').order('created_at',{ascending:false});if(!allVer.error)remote.allVersions=allVer.data||[];else remote.error+=(remote.error?' | ':'')+'إصدارات الإدارة: '+allVer.error.message;
+  const admin=isAdmin();
+  const requestPromise=client.from('developer_applications')
+   .select('id,developer_name,email,bio,status,created_at')
+   .eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);
+  let appsQuery=client.from('apps')
+   .select('id,developer_id,name,status,category,description,created_at')
+   .order('created_at',{ascending:false});
+  if(!admin)appsQuery=appsQuery.eq('developer_id',u.id);
+  const baseResults=await Promise.all([requestPromise,appsQuery]);
+  const rq=baseResults[0],ar=baseResults[1];
+  if(rq.error)remote.error='تعذر قراءة طلب المطورين: '+rq.error.message;else remote.request=rq.data?.[0]||null;
+  if(ar.error)remote.error+=(remote.error?' | ':'')+'تعذر قراءة التطبيقات: '+ar.error.message;else remote.apps=ar.data||[];
+  const ids=remote.apps.map(a=>a.id);
+  const tasks=[];
+  if(ids.length)tasks.push(client.from('app_versions')
+   .select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at')
+   .in('app_id',ids).order('created_at',{ascending:false}).then(x=>({kind:'versions',result:x})));
+  if(admin){
+   tasks.push(client.from('developer_applications').select('id,developer_name,email,bio,status,created_at').order('created_at',{ascending:false}).then(x=>({kind:'requests',result:x})));
+   tasks.push(client.from('apps').select('id,developer_id,name,status,category,description,created_at').order('created_at',{ascending:false}).then(x=>({kind:'apps',result:x})));
+   tasks.push(client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at').order('created_at',{ascending:false}).then(x=>({kind:'allVersions',result:x})));
+  }
+  const results=await Promise.all(tasks);
+  for(const item of results){
+   const {kind,result}=item;
+   if(result.error){remote.error+=(remote.error?' | ':'')+({versions:'تعذر قراءة الإصدارات: ',requests:'طلبات الإدارة: ',apps:'تطبيقات الإدارة: ',allVersions:'إصدارات الإدارة: '}[kind]||'')+result.error.message;continue}
+   if(kind==='versions')remote.versions=result.data||[];
+   else if(kind==='requests')remote.allRequests=result.data||[];
+   else if(kind==='apps')remote.allApps=result.data||[];
+   else if(kind==='allVersions')remote.allVersions=result.data||[];
   }
  }
  function versionsFor(app){return (remote.versions||[]).filter(v=>v.app_id===app.id)}
