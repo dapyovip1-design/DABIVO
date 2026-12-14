@@ -181,6 +181,9 @@ begin
 end;
 $$;
 
+revoke all on function public.get_public_app_reviews(uuid) from public;
+grant execute on function public.get_public_app_reviews(uuid) to anon, authenticated;
+
 revoke all on function public.get_developer_app_feedback(uuid) from public;
 revoke all on function public.reply_to_app_review(uuid, text) from public;
 revoke all on function public.delete_app_review_by_developer(uuid) from public;
