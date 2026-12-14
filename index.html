@@ -1179,7 +1179,15 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
  const live=client.channel('dabivo-public-app-catalog')
-  .on('postgres_changes',{event:'*',schema:'public',table:'apps'},()=>{loadSecureCatalog()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'apps'},payload=>{
+   loadSecureCatalog();
+   if(payload.new?.status==='published'&&payload.old?.status!=='published'){
+    let notice=document.getElementById('dabivoPublishedNotice');
+    if(!notice){notice=document.createElement('div');notice.id='dabivoPublishedNotice';notice.style.cssText='position:fixed;z-index:99999;top:16px;left:16px;right:16px;max-width:520px;margin:auto;padding:12px 16px;border:1px solid #3676a8;border-radius:12px;background:#10243a;color:#eaf5ff;box-shadow:0 8px 30px #0006;text-align:center;font-size:14px';document.body.appendChild(notice)}
+    notice.textContent='🎉 تم نشر تطبيق أو لعبة جديدة على DABIVO.';
+    notice.style.display='block';clearTimeout(notice._hideTimer);notice._hideTimer=setTimeout(()=>notice.style.display='none',6000);
+   }
+  })
   .subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')console.warn('DABIVO catalog realtime:',state)});
 })();
 </script>
