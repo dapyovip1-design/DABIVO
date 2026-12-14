@@ -521,8 +521,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   root.querySelector('#routeSearch').oninput=apply;root.querySelector('#routeSort').onchange=apply;
  }
 
- async function detail(slug){
-  let a=getAllStoreItems().find(x=>x.slug===slug);
+ async function detail(slug,directItem=null){
+  let a=directItem||getAllStoreItems().find(x=>x.slug===slug);
   if(!a)return;
   if(a.developerId&&window.DABIVO_SUPABASE){
    try{const {data,error}=await window.DABIVO_SUPABASE.rpc('get_public_developer_profile',{p_developer_id:a.developerId});if(!error){const p=Array.isArray(data)?data[0]:data;if(p?.developer_name)a.dev=p.developer_name;a.developerBio=p?.bio||'';}}catch(err){console.warn('Developer profile:',err)}
@@ -1469,37 +1469,64 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  if(sharedAppParam){
   const sharedAppId=sharedAppParam.startsWith('supabase-')?sharedAppParam.slice(9):sharedAppParam;
   let sharedOpened=false;
-  const openSharedApp=()=>{
+  const openSharedApp=async()=>{
    if(sharedOpened)return true;
+   const found=getAllStoreItems().find(item=>item.slug===sharedAppParam||item.appId===sharedAppId);
+   if(found&&found.slug){
+    sharedOpened=true;
+    await detail(found.slug);
+    return true;
+   }
+   // Shared links must work even when the store catalog has not finished rendering.
+   const client=window.DABIVO_SUPABASE;
+   if(!client||!sharedAppId)return false;
    try{
-    const items=getAllStoreItems();
-    const found=items.find(item=>item.slug===sharedAppParam||item.appId===sharedAppId);
-    if(found&&found.slug){
-     sharedOpened=true;
-     detail(found.slug);
-     return true;
-    }
-   }catch(err){console.warn('DABIVO shared app lookup:',err)}
-   return false;
+    const appResult=await client.from('apps')
+     .select('id,developer_id,name,app_type,category,description,status,created_at,icon_url,screenshots')
+     .eq('id',sharedAppId).eq('status','published').maybeSingle();
+    if(appResult.error)throw appResult.error;
+    const app=appResult.data;
+    if(!app)return false;
+    const versionResult=await client.from('app_versions')
+     .select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at')
+     .eq('app_id',app.id).eq('scan_status','clean').eq('signature_status','valid')
+     .ilike('file_name','%.apk').order('created_at',{ascending:false}).limit(1);
+    if(versionResult.error)throw versionResult.error;
+    const v=versionResult.data?.[0]||null;
+    const game=app.app_type==='game';
+    const directItem={
+     name:app.name,slug:'supabase-'+app.id,type:game?'games':'apps',
+     cat:game?'action':'tools',category:app.category||(game?'لعبة':'تطبيق'),
+     desc:app.description||'',icon:game?'🎮':'📦',iconUrl:app.icon_url||'',
+     screenshots:Array.isArray(app.screenshots)?app.screenshots:[],
+     iconClass:'appicon '+(game?'purple':'green'),
+     size:v?.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—',
+     version:v?(v.version_name||v.version||'1.0.0'):'—',
+     appId:app.id,developerId:app.developer_id||'',dev:'DABIVO Developer',
+     downloads:0,rating:'',added:(app.created_at||'').slice(0,10).replace(/-/g,''),
+     isPublishedDevApp:true,fileId:'',fileName:v?.file_name||'',
+     versionId:v?.id||'',isRemoteApp:true
+    };
+    sharedOpened=true;
+    await detail(directItem.slug,directItem);
+    return true;
+   }catch(err){
+    console.error('DABIVO direct shared-app load failed:',err);
+    const message=document.createElement('div');
+    message.className='route-empty';
+    message.textContent='تعذر فتح التطبيق من رابط المشاركة: '+(err.message||'خطأ غير معروف');
+    const cards=document.getElementById('cards');
+    if(cards?.parentElement)cards.parentElement.insertBefore(message,cards);
+    return false;
+   }
   };
-  if(!openSharedApp()){
-   const cards=document.getElementById('cards');
-   const observer=cards?new MutationObserver(()=>{
-    if(openSharedApp())observer.disconnect();
-   }):null;
-   if(observer)observer.observe(cards,{childList:true,subtree:true});
-   window.addEventListener('dabivo-catalog-ready',()=>{
-    if(openSharedApp())observer?.disconnect();
-   });
-   // Covers catalogs that finish loading before the event listener is attached.
-   let attempts=0;
-   const retry=()=>{
-    if(openSharedApp()){observer?.disconnect();return;}
-    if(++attempts<40)setTimeout(retry,250);
-    else observer?.disconnect();
-   };
-   setTimeout(retry,250);
-  }
+  // Retry briefly only while Supabase initializes; no dependence on card rendering.
+  let attempts=0;
+  const retry=async()=>{
+   if(await openSharedApp())return;
+   if(++attempts<40)setTimeout(retry,250);
+  };
+  retry();
  }
  const observer=new MutationObserver(()=>{
   const section=document.getElementById('publicReviews');
