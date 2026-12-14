@@ -8,6 +8,40 @@ alter table public.app_reviews
 create index if not exists downloads_app_id_idx
   on public.downloads(app_id);
 
+drop function if exists public.get_public_app_reviews(uuid);
+
+create function public.get_public_app_reviews(p_app_id uuid)
+returns table (
+  id uuid,
+  user_id uuid,
+  reviewer_name text,
+  rating smallint,
+  comment text,
+  created_at timestamptz,
+  developer_reply text,
+  developer_replied_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select r.id,
+         r.user_id,
+         coalesce(nullif(trim(p.display_name), ''), 'مستخدم DABIVO'),
+         r.rating,
+         r.comment,
+         r.created_at,
+         r.developer_reply,
+         r.developer_replied_at
+  from public.app_reviews r
+  join public.apps a on a.id = r.app_id and a.status = 'published'
+  left join public.profiles p on p.id = r.user_id
+  where r.app_id = p_app_id
+  order by r.created_at desc
+  limit 200;
+$;
+
 create or replace function public.get_developer_app_feedback(p_app_id uuid)
 returns jsonb
 language plpgsql
