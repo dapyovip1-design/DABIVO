@@ -681,11 +681,22 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  let db=read(), activeTab='profile', chosenRating=5;
  function syncSupabaseAccount(){
   const a=window.DABIVO_AUTH||{};const user=a.user;const profile=a.profile;
-  if(user){db.session=user.email;db.users=[{email:user.email,name:profile?.display_name||user.user_metadata?.display_name||user.email,avatar:profile?.avatar_url||''}];
-   if(new URLSearchParams(window.location.search).get('auth')==='google'){
-    window.history.replaceState({},document.title,window.location.pathname);
-    accountPage('profile');
+  if(user){
+   db.session=user.email;db.users=[{email:user.email,name:profile?.display_name||user.user_metadata?.display_name||user.email,avatar:profile?.avatar_url||''}];
+   const currentUrl=new URL(window.location.href);
+   if(currentUrl.searchParams.get('auth')==='google'){
+    currentUrl.searchParams.delete('auth');
+    const cleanUrl=currentUrl.pathname+currentUrl.search+currentUrl.hash;
+    try{sessionStorage.setItem('dabivo_oauth_ui_refresh','1')}catch(_){}
+    window.location.replace(cleanUrl);
+    return;
    }
+   try{
+    if(sessionStorage.getItem('dabivo_oauth_ui_refresh')==='1'){
+     sessionStorage.removeItem('dabivo_oauth_ui_refresh');
+     accountPage('profile');
+    }
+   }catch(_){}
   }
   else {db.session=null;db.users=[];}
  }
