@@ -1618,7 +1618,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  document.getElementById('dabivoIosChoice')?.addEventListener('click',()=>showHelp('dabivoIosHelp'));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('DABIVO offline setup:',err)));
+  window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'});await reg.update();}catch(err){console.warn('DABIVO offline setup:',err);}});
  }
 })();
 </script>
