@@ -1249,7 +1249,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   try{
    const appsResult=await client.from('apps').select('id,developer_id,name,app_type,category,description,status,created_at,icon_url,screenshots').eq('status','published').order('created_at',{ascending:false});
    if(appsResult.error)throw appsResult.error;
-   const apps=(appsResult.data||[]).filter(a=>a.icon_url&&Array.isArray(a.screenshots));if(!apps.length){window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));return;}
+   const apps=(appsResult.data||[]);if(!apps.length){window.DABIVO_CATALOG_READY=true;window.DABIVO_CATALOG_READY=true;window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));return;}
    const ids=apps.map((a)=>a.id);
    const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).ilike('file_name','%.apk').eq('scan_status','clean').eq('signature_status','valid').order('created_at',{ascending:false});
    if(versionsResult.error)throw versionsResult.error;
@@ -1262,7 +1262,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const card=document.createElement('article');card.className='app';
     card.dataset.remoteApp='1';card.dataset.appId=app.id;card.dataset.type=game?'games':'apps';card.dataset.cat=game?'action':'tools';
     card.dataset.name='supabase-'+app.id;card.dataset.version=v.version_name||v.version||'1.0.0';card.dataset.developer='DABIVO Developer';card.dataset.developerId=app.developer_id;
-    card.dataset.downloads='0';card.dataset.appId=app.id;card.dataset.versionId=v.id;card.dataset.fileName=v.file_name||((app.name||'app')+'.apk');card.dataset.iconUrl=app.icon_url;card.dataset.screenshots=JSON.stringify(app.screenshots);
+    card.dataset.downloads='0';card.dataset.appId=app.id;card.dataset.versionId=v.id;card.dataset.fileName=v.file_name||((app.name||'app')+'.apk');card.dataset.iconUrl=app.icon_url||'';card.dataset.screenshots=JSON.stringify(Array.isArray(app.screenshots)?app.screenshots:[]);
     card.dataset.added=(app.created_at||'').slice(0,10).replace(/-/g,'');
     card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'"><img src="'+esc(app.icon_url)+'" alt=""></div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating" data-rating-app="' + esc(app.id) + '"></div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
     host.prepend(card);
@@ -1436,10 +1436,16 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  });
  const sharedAppSlug=new URLSearchParams(window.location.search).get('app');
  if(sharedAppSlug){
-  detail(sharedAppSlug);
-  window.addEventListener('dabivo-catalog-ready',()=>{
-   if(document.getElementById('routePage')?.dataset.currentRoute!=='detail')detail(sharedAppSlug);
-  });
+  const openSharedApp=()=>{
+   const found=getAllStoreItems().some(item=>item.slug===sharedAppSlug);
+   if(found){detail(sharedAppSlug);return true;}
+   return false;
+  };
+  if(!openSharedApp()&&!window.DABIVO_CATALOG_READY){
+   window.addEventListener('dabivo-catalog-ready',openSharedApp,{once:true});
+  }else if(!openSharedApp()){
+   console.warn('DABIVO shared app was not found in the published catalog:',sharedAppSlug);
+  }
  }
  const observer=new MutationObserver(()=>{
   const section=document.getElementById('publicReviews');
