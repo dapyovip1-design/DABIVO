@@ -150,14 +150,14 @@ begin
 end;
 $$;
 
-create or replace function public.delete_app_review_by_developer(
+create or replace function public.delete_app_review_comment_by_developer(
   p_review_id uuid
 )
 returns boolean
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
+as $
 declare
   v_user_id uuid := auth.uid();
 begin
@@ -170,23 +170,28 @@ begin
     join public.apps a on a.id = r.app_id
     join public.profiles p on p.id = a.developer_id and p.role = 'developer'
     where r.id = p_review_id and a.developer_id = v_user_id
+      and char_length(coalesce(r.comment, '')) > 0
   ) then
-    raise exception 'لا يمكنك حذف هذا التقييم';
+    raise exception 'لا يمكنك حذف هذا التعليق';
   end if;
 
-  delete from public.app_reviews
+  update public.app_reviews
+  set comment = '',
+      developer_reply = null,
+      developer_replied_at = null,
+      updated_at = now()
   where id = p_review_id;
 
   return true;
 end;
-$$;
+$;
 
 revoke all on function public.get_public_app_reviews(uuid) from public;
 grant execute on function public.get_public_app_reviews(uuid) to anon, authenticated;
 
 revoke all on function public.get_developer_app_feedback(uuid) from public;
 revoke all on function public.reply_to_app_review(uuid, text) from public;
-revoke all on function public.delete_app_review_by_developer(uuid) from public;
+revoke all on function public.delete_app_review_comment_by_developer(uuid) from public;
 
 grant execute on function public.get_developer_app_feedback(uuid) to authenticated;
 grant execute on function public.reply_to_app_review(uuid, text) to authenticated;
