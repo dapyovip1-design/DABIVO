@@ -880,7 +880,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
      if(progressFill)progressFill.style.width=pct+'%';
      if(progressPercent)progressPercent.textContent=pct+'%';
      if(progressLabel)progressLabel.textContent=pct>=100?'اكتمل إرسال أجزاء الملف':'جارٍ رفع ملف APK...';
-     if(progressNote)progressNote.textContent='تم رفع '+(offset/1048576).toFixed(1)+' من '+(total/1048576).toFixed(1)+' MB إلى Google Drive.';
+     if(progressNote)progressNote.textContent='تم رفع '+(offset/1048576).toFixed(1)+' من '+(total/1048576).toFixed(1)+' MB.';
      b.textContent=pct>=100?'جارٍ تأكيد حفظ الملف...':'جارٍ رفع ملف APK...';
     };
     try{
