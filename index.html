@@ -787,10 +787,21 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    busy=true;button.disabled=true;button.textContent='جارٍ رفع الإصدار...';
    const api='https://livqlruetqjoxpoyaios.supabase.co/functions/v1/google-drive-upload';
    const call=async(payload)=>{const session=(await sb().auth.getSession()).data?.session;if(!session?.access_token)throw new Error('انتهت جلسة الدخول.');const res=await fetch(api,{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok||data.success===false)throw new Error(data.error||data.message||'فشل طلب الرفع.');return data};
+   const resumeKey='dabivo_version_upload_'+(user()?.id||'guest')+'_'+appId;
+   let saved=null;try{saved=JSON.parse(localStorage.getItem(resumeKey)||'null')}catch(_){saved=null}
+   const resuming=!!(saved&&saved.userId===user()?.id&&saved.fileName===file.name&&Number(saved.fileSize)===file.size&&saved.version===version&&saved.sessionId);
+   if(saved&&!resuming&&!window.confirm('يوجد رفع سابق مختلف لهذا التطبيق. هل تريد بدء جلسة جديدة؟ لن يتم حذف الملف أو الجلسة القديمة من الخادم.')){busy=false;button.disabled=false;button.textContent='رفع الإصدار الجديد';return}
+   if(saved&&!resuming){try{localStorage.removeItem(resumeKey)}catch(_){}saved=null}
    try{
-    if(note)note.textContent='جارٍ إنشاء جلسة رفع للإصدار الجديد...';
-    const start=await call({action:'start',app_id:appId,version,version_name:version,file_name:file.name,file_size:file.size,mime_type:'application/vnd.android.package-archive'});
-    const sessionId=start.session_id||start.sessionId||start.id;if(!sessionId)throw new Error('لم يتم استلام معرف جلسة الرفع.');
+    let sessionId;
+    if(resuming){sessionId=saved.sessionId;if(note)note.textContent='تم العثور على جلسة سابقة. جارٍ استكمال رفع الإصدار...'}
+    else{
+     if(note)note.textContent='جارٍ إنشاء جلسة رفع للإصدار الجديد...';
+     const start=await call({action:'start',app_id:appId,version,version_name:version,file_name:file.name,file_size:file.size,mime_type:'application/vnd.android.package-archive'});
+     sessionId=start.session_id||start.sessionId||start.id;if(!sessionId)throw new Error('لم يتم استلام معرف جلسة الرفع.');
+     saved={userId:user()?.id,appId,version,fileName:file.name,fileSize:file.size,sessionId};
+     try{localStorage.setItem(resumeKey,JSON.stringify(saved))}catch(_){throw new Error('تعذر حفظ جلسة الاستكمال على هذا الجهاز.')}
+    }
     let status=await call({action:'status',session_id:sessionId}),offset=Number(status.next_offset??status.nextOffset??status.offset??0);
     const chunkSize=8*1024*1024;
     while(offset<file.size){
@@ -802,6 +813,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     }
     if(note)note.textContent='اكتمل الرفع، جارٍ إنشاء سجل الإصدار والفحص...';
     const done=await call({action:'finish',session_id:sessionId});if(done.success!==true)throw new Error(done.error||'لم يكتمل تسجيل الإصدار.');
+    try{localStorage.removeItem(resumeKey)}catch(_){}
     await loadRemote();render();alert('تم رفع الإصدار الجديد. سيظل الإصدار المنشور الحالي متاحًا حتى اكتمال الفحص والتحقق من التوقيع.');
    }catch(err){if(note)note.textContent='توقف الرفع: '+err.message+' (جلسة الرفع قد تبقى محفوظة على الخادم، لكن هذه الشاشة لا تستعيدها تلقائيًا).';button.disabled=false;button.textContent='إعادة المحاولة'}
    finally{busy=false}
