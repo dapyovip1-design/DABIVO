@@ -702,7 +702,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
       <div><h3>${esc(appName)}</h3><small>${esc(app?.category||'تطبيق Android')}</small></div>
      </div>
      <div class="meta"><span>تاريخ التنزيل: ${new Date(x.date).toLocaleString('ar-EG')}</span>${x.version?'<span>الإصدار: '+esc(x.version)+'</span>':''}</div>
-     <div class="user-card-actions"><button class="details" data-detail="${esc(x.slug)}">عرض التطبيق</button></div>
+     <div class="user-card-actions"><button type="button" class="details" data-history-detail="${esc(x.slug)}">عرض التطبيق</button></div>
     </article>`;
    }).join('')}</div>${list.length?'':'<div class="empty-state">لا يوجد سجل تنزيلات حتى الآن.</div>'}`;
   }
@@ -710,11 +710,11 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="accountHome">← العودة للرئيسية</span><h1 class="route-title">حسابي</h1><p class="route-sub">إدارة ملفك ومحتواك المحفوظ.</p></div></div><div class="account-tabs">${tabs.map(([k,v])=>`<button data-account-tab="${k}" class="${tab===k?'active':''}">${v}</button>`).join('')}</div>${content}`;
   $('accountHome').onclick=backHome;root.querySelectorAll('[data-account-tab]').forEach(b=>b.onclick=()=>accountPage(b.dataset.accountTab));
   if(tab==='downloads'){
-   root.querySelectorAll('[data-detail]').forEach(button=>{
+   root.querySelectorAll('[data-history-detail]').forEach(button=>{
     button.onclick=e=>{
      e.preventDefault();
      e.stopPropagation();
-     const slug=button.getAttribute('data-detail');
+     const slug=button.getAttribute('data-history-detail');
      if(slug&&typeof window.DABIVO_OPEN_APP==='function')window.DABIVO_OPEN_APP(slug);
     };
    });
