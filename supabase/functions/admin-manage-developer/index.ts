@@ -108,6 +108,17 @@ Deno.serve(async (req) => {
 
     for (const app of apps) await removeAppFiles(admin, app, driveToken);
 
+    if (action === "delete_developer") {
+      const avatarFolder = developerId + "/developer-avatar";
+      const { data: avatarFiles, error: avatarListError } = await admin.storage.from("app-images").list(avatarFolder, { limit: 1000 });
+      if (avatarListError) throw avatarListError;
+      const avatarPaths = (avatarFiles || []).filter((f: any) => f.name && f.id).map((f: any) => avatarFolder + "/" + f.name);
+      if (avatarPaths.length) {
+        const { error } = await admin.storage.from("app-images").remove(avatarPaths);
+        if (error) throw new Error("تعذر حذف صورة المطوّر: " + error.message);
+      }
+    }
+
     if (action === "delete_app") {
       return json({ success: true, message: "تم حذف التطبيق المنشور وجميع إصداراته وملفاته." });
     }
