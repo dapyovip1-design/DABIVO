@@ -288,6 +288,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 <button id="downloadDabivoBtn">⬇️ تحميل DABIVO</button>
 <button id="developerPortalBtn">بوابة المطورين</button>
 <button id="adminPortalBtn" style="display:none">🛡️ لوحة الإدارة</button>
+<button type="button" data-about data-ar="ℹ️ نبذة عنا" data-en="ℹ️ About Us">ℹ️ نبذة عنا</button>
 </nav><button class="lang" id="lang">EN</button><button class="account-trigger" id="accountTrigger">👤 حسابي</button><button class="menu" id="menu">☰</button>
 </div></header>
 <div class="install-overlay" id="dabivoInstallModal" role="dialog" aria-modal="true" aria-labelledby="dabivoInstallTitle">
@@ -556,6 +557,31 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  }
 
  document.addEventListener('click',e=>{
+  const about=e.target.closest('[data-about]');
+  if(about){
+   e.preventDefault();e.stopImmediatePropagation();showRoute('about');
+   const english=document.documentElement.lang==='en';
+   root.innerHTML=english?`
+    <div class="route-tools"><div><div class="crumb" data-home>← Back to home</div><h1 class="route-title">About DABIVO</h1><p class="route-sub">Discover the idea behind the DABIVO platform.</p></div></div>
+    <div class="route-card" style="padding:22px;line-height:2">
+     <div style="font-size:42px;margin-bottom:10px">🌐</div>
+     <h2 style="margin:0 0 10px">One place for apps and games</h2>
+     <p>DABIVO is a digital platform that brings users and app and game developers together in one place. Our goal is to make discovering apps and games easier and to give developers a place to showcase their work.</p>
+     <h3>For users</h3><p>Browse available apps and games, view their details, download approved versions, and benefit from features such as ratings, reviews, favorites, and download history.</p>
+     <h3>For developers</h3><p>Apply for a developer account, submit your apps or games for review, and publish approved releases for users to discover.</p>
+     <h3>Our vision</h3><p>We aim to build an organized and welcoming destination for discovering digital experiences and supporting developers.</p>
+    </div>`:`
+    <div class="route-tools"><div><div class="crumb" data-home>← العودة للرئيسية</div><h1 class="route-title">نبذة عنا</h1><p class="route-sub">تعرّف على فكرة منصة DABIVO.</p></div></div>
+    <div class="route-card" style="padding:22px;line-height:2">
+     <div style="font-size:42px;margin-bottom:10px">🌐</div>
+     <h2 style="margin:0 0 10px">مكان واحد للتطبيقات والألعاب</h2>
+     <p>DABIVO هي منصة رقمية تجمع المستخدمين ومطوري التطبيقات والألعاب في مكان واحد. هدفنا تسهيل اكتشاف التطبيقات والألعاب، وإتاحة مساحة للمطورين لعرض أعمالهم والوصول إلى المستخدمين.</p>
+     <h3>للمستخدمين</h3><p>يمكنك تصفح التطبيقات والألعاب المتاحة، والاطلاع على تفاصيلها، وتنزيل الإصدارات المعتمدة، والاستفادة من التقييمات والتعليقات والمفضلة وسجل التنزيلات.</p>
+     <h3>للمطورين</h3><p>يمكنك التقدم للحصول على حساب مطور، وإرسال تطبيقاتك أو ألعابك للمراجعة، ثم نشر الإصدارات التي تتم الموافقة عليها ليتمكن المستخدمون من اكتشافها.</p>
+     <h3>رؤيتنا</h3><p>نسعى إلى بناء وجهة منظمة وسهلة لاكتشاف التجارب الرقمية، مع دعم المطورين وإبراز إبداعاتهم.</p>
+    </div>`;
+   document.querySelector('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});return;
+  }
   const back=e.target.closest('[data-detail-back]');if(back){e.preventDefault();e.stopImmediatePropagation();try{listing(back.dataset.detailBack==='games'?'games':'apps');}catch(err){console.error('DABIVO detail back navigation:',err);showHome();}window.scrollTo({top:0,behavior:'smooth'});return;}
   let nav=e.target.closest('[data-view]');if(nav){e.preventDefault();e.stopImmediatePropagation();let key=nav.dataset.view;if(key==='all')showHome();else listing(key);document.querySelector('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});return}
   let jump=e.target.closest('[data-jump]');if(jump){e.preventDefault();e.stopImmediatePropagation();listing(jump.dataset.jump);window.scrollTo({top:0,behavior:'smooth'});return}
