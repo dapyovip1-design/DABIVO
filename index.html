@@ -683,7 +683,24 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   let content='';
   if(tab==='profile')content=`<div class="account-panel"><div class="profile-head"><img class="account-avatar" id="avatarPreview" src="${avatar}" style="${avatar?'':'display:none'}"><div id="avatarFallback" class="account-avatar" style="${avatar?'display:none':''}">👤</div><div><h2>${esc(u.name||'مستخدم DABIVO')}</h2><div class="route-sub">${esc(u.email)}</div></div></div><div class="account-grid" style="margin-top:18px"><div class="account-field"><label>الاسم الظاهر</label><input id="profileName" maxlength="40" value="${esc(u.name)}"></div><div class="account-field"><label>الصورة الشخصية</label><input type="file" id="avatarFile" accept="image/*"></div></div><div class="account-actions"><button class="primary" id="saveProfile">حفظ التغييرات</button><button class="back-link" id="logout">تسجيل الخروج</button></div><div id="profileMsg" class="route-sub"></div></div>`;
   if(tab==='favorites'){let list=db.favorites.map(appInfo).filter(Boolean);content=`<div class="route-grid">${list.map(a=>`<article class="route-card"><div class="apphead"><div class="appicon">${esc(a.icon)}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category)}</small></div></div><div class="user-card-actions"><button class="details" data-detail="${esc(a.slug)}">عرض التفاصيل</button><button class="fav-btn" data-fav="${esc(a.slug)}">♥</button></div></article>`).join('')}</div>${list.length?'':'<div class="empty-state">لم تضف أي تطبيق إلى المفضلة بعد.</div>'}`}
-  if(tab==='downloads'){let list=db.downloads.filter(x=>x.email===u.email).slice().reverse();content=`${list.map(x=>`<div class="review-item"><b>${esc(x.name)}</b> <span class="route-sub">· ${new Date(x.date).toLocaleString('ar-EG')}</span></div>`).join('')}${list.length?'':'<div class="empty-state">لا يوجد سجل تنزيلات حتى الآن.</div>'}`}
+  if(tab==='downloads'){
+   let list=db.downloads.filter(x=>x.email===u.email).slice().reverse();
+   const storeItems=getAllStoreItems();
+   content=`<div class="route-grid">${list.map(x=>{
+    const app=storeItems.find(a=>a.slug===x.slug)||null;
+    const appName=app?.name||x.name||'تطبيق';
+    const appIcon=app?.iconUrl?'<img src="'+esc(app.iconUrl)+'" alt="">':esc(app?.icon||'📦');
+    const appClass=app?.iconClass||'appicon green';
+    return `<article class="route-card">
+     <div class="apphead">
+      <div class="${esc(appClass)}">${appIcon}</div>
+      <div><h3>${esc(appName)}</h3><small>${esc(app?.category||'تطبيق Android')}</small></div>
+     </div>
+     <div class="meta"><span>تاريخ التنزيل: ${new Date(x.date).toLocaleString('ar-EG')}</span>${x.version?'<span>الإصدار: '+esc(x.version)+'</span>':''}</div>
+     <div class="user-card-actions"><button class="details" data-detail="${esc(x.slug)}">عرض التطبيق</button></div>
+    </article>`;
+   }).join('')}</div>${list.length?'':'<div class="empty-state">لا يوجد سجل تنزيلات حتى الآن.</div>'}`;
+  }
   if(tab==='reviews'){let list=Object.entries(db.reviews).flatMap(([slug,arr])=>arr.filter(x=>x.email===u.email).map(x=>({...x,slug}))).reverse();content=`${list.map(x=>`<div class="review-item"><b>${esc(x.name)}</b> <span style="color:#ffc85c">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</span><p>${esc(x.text||'بدون تعليق')}</p><small>${new Date(x.date).toLocaleDateString('ar-EG')}</small></div>`).join('')}${list.length?'':'<div class="empty-state">لم ترسل أي تقييم بعد.</div>'}`}
   root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="accountHome">← العودة للرئيسية</span><h1 class="route-title">حسابي</h1><p class="route-sub">إدارة ملفك ومحتواك المحفوظ.</p></div></div><div class="account-tabs">${tabs.map(([k,v])=>`<button data-account-tab="${k}" class="${tab===k?'active':''}">${v}</button>`).join('')}</div>${content}`;
   $('accountHome').onclick=backHome;root.querySelectorAll('[data-account-tab]').forEach(b=>b.onclick=()=>accountPage(b.dataset.accountTab));
