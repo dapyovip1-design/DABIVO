@@ -45,11 +45,64 @@ def patch_version(version_id, values):
     request(f"{BASE}/rest/v1/app_versions?id=eq.{urllib.parse.quote(str(version_id))}",
             "PATCH", values, {"Prefer": "return=minimal"})
 
+def google_access_token():
+    client_id = os.environ.get("GOOGLE_CLIENT_ID")
+    client_secret = os.environ.get("GOOGLE_CLIENT_SECRET")
+    if not client_id or not client_secret:
+        raise RuntimeError("Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET GitHub Actions secrets")
+    rows = request(f"{BASE}/rest/v1/google_drive_tokens?id=eq.1&select=refresh_token")
+    if not rows or not rows[0].get("refresh_token"):
+        raise RuntimeError("Google Drive refresh token was not found in google_drive_tokens (id=1)")
+    form = urllib.parse.urlencode({
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "refresh_token": rows[0]["refresh_token"],
+        "grant_type": "refresh_token",
+    }).encode()
+    req = urllib.request.Request(
+        "https://oauth2.googleapis.com/token",
+        data=form,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as response:
+            token_data = json.loads(response.read())
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1500]
+        raise RuntimeError(f"Google OAuth refresh failed ({exc.code}): {detail}") from exc
+    access_token = token_data.get("access_token")
+    if not access_token:
+        raise RuntimeError("Google OAuth did not return an access_token")
+    return access_token
+
 def download_package(path, dest):
+    if path.startswith("gdrive:"):
+        file_id = path[len("gdrive:"):].strip()
+        if not file_id:
+            raise RuntimeError("Google Drive file ID is empty")
+        token = google_access_token()
+        url = "https://www.googleapis.com/drive/v3/files/" + urllib.parse.quote(file_id, safe="") + "?alt=media&supportsAllDrives=true"
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=240) as response, open(dest, "wb") as f:
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:2000]
+            raise RuntimeError(f"Google Drive download failed ({exc.code}): {detail}") from exc
+        if not os.path.exists(dest) or os.path.getsize(dest) == 0:
+            raise RuntimeError("Google Drive returned an empty package")
+        return
+
+    # Legacy Supabase Storage paths remain supported.
     encoded = urllib.parse.quote(path, safe="/")
     url = f"{BASE}/storage/v1/object/authenticated/app-packages/{encoded}"
     req = urllib.request.Request(url, headers={"apikey": KEY, "Authorization": f"Bearer {KEY}"})
-    with urllib.request.urlopen(req, timeout=180) as r, open(dest, "wb") as f:
+    with urllib.request.urlopen(req, timeout=240) as r, open(dest, "wb") as f:
         while True:
             chunk = r.read(1024 * 1024)
             if not chunk:
