@@ -1064,7 +1064,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  const esc=(v)=>String(v??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function loadSecureCatalog(){
   try{
-   const appsResult=await client.from('apps').select('id,name,app_type,category,description,status,created_at,icon_url,screenshots').eq('status','published').order('created_at',{ascending:false});
+   const appsResult=await client.from('apps').select('id,developer_id,name,app_type,category,description,status,created_at,icon_url,screenshots').eq('status','published').order('created_at',{ascending:false});
    if(appsResult.error)throw appsResult.error;
    const apps=(appsResult.data||[]).filter(a=>a.icon_url&&Array.isArray(a.screenshots)&&[4,8].includes(a.screenshots.length));if(!apps.length)return;
    const ids=apps.map((a)=>a.id);
