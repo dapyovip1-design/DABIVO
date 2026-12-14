@@ -569,6 +569,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 
  // This function lives in the same closure as detail(), so shared URLs can open
  // the actual detail route rather than calling an inaccessible local function.
+ window.DABIVO_GET_ALL_STORE_ITEMS=getAllStoreItems;
  window.DABIVO_OPEN_APP=detail;
  window.DABIVO_OPEN_SHARED_APP=async function(sharedAppId){
   try{
@@ -690,7 +691,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   if(tab==='favorites'){let list=db.favorites.map(appInfo).filter(Boolean);content=`<div class="route-grid">${list.map(a=>`<article class="route-card"><div class="apphead"><div class="appicon">${esc(a.icon)}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category)}</small></div></div><div class="user-card-actions"><button class="details" data-detail="${esc(a.slug)}">عرض التفاصيل</button><button class="fav-btn" data-fav="${esc(a.slug)}">♥</button></div></article>`).join('')}</div>${list.length?'':'<div class="empty-state">لم تضف أي تطبيق إلى المفضلة بعد.</div>'}`}
   if(tab==='downloads'){
    let list=db.downloads.filter(x=>x.email===u.email).slice().reverse();
-   const storeItems=getAllStoreItems();
+   const storeItems=typeof window.DABIVO_GET_ALL_STORE_ITEMS==='function'?window.DABIVO_GET_ALL_STORE_ITEMS():[];
    content=`<div class="route-grid">${list.map(x=>{
     const app=storeItems.find(a=>a.slug===x.slug)||null;
     const appName=app?.name||x.name||'تطبيق';
