@@ -565,6 +565,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 
  // This function lives in the same closure as detail(), so shared URLs can open
  // the actual detail route rather than calling an inaccessible local function.
+ window.DABIVO_OPEN_APP=detail;
  window.DABIVO_OPEN_SHARED_APP=async function(sharedAppId){
   try{
    const client=window.DABIVO_SUPABASE;
@@ -710,7 +711,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
      e.preventDefault();
      e.stopPropagation();
      const slug=button.getAttribute('data-detail');
-     if(slug)detail(slug);
+     if(slug&&typeof window.DABIVO_OPEN_APP==='function')window.DABIVO_OPEN_APP(slug);
     };
    });
   }
