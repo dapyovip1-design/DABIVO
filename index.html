@@ -449,9 +449,9 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   else if(key==='new'){a.sort((x,y)=>y.added.localeCompare(x.added));title='أحدث الإضافات';sub='أحدث التطبيقات والألعاب المضافة إلى المتجر.'}
   else if(key==='category'){if(cat!=='all')a=a.filter(x=>x.cat===cat);title=names[cat]||'القسم';sub='تصفح العناصر داخل هذا القسم.'}
   root.innerHTML=`<div class="route-tools"><div><div class="crumb" data-home>← العودة للرئيسية</div><h1 class="route-title">${title}</h1><p class="route-sub">${sub}</p></div><span class="size">${a.length} عنصر</span></div><div class="categories">${Object.entries(names).map(([k,v])=>`<button class="cat ${cat===k?'active':''}" data-category="${k}">${v}</button>`).join('')}</div><div class="route-tools"><input id="routeSearch" type="search" placeholder="ابحث داخل الصفحة..." style="padding:10px 13px;border-radius:10px;border:1px solid #36547e;background:#081426;color:white;min-width:min(100%,260px)"><select id="routeSort" style="background:#101a2b;color:#dceaff;border:1px solid #263750;border-radius:10px;padding:9px"><option value="featured">الترتيب المقترح</option><option value="downloads">الأكثر تحميلًا</option><option value="rating">الأعلى تقييمًا</option><option value="name">الاسم</option></select></div><div class="route-grid" id="routeGrid">${a.map(cardHTML).join('')}</div><div class="route-empty" id="routeEmpty" style="display:none">لا توجد نتائج مطابقة.</div>`;
-  setNav(key==='category'?'all':key);root.querySelector('[data-home]').onclick=showHome;
+  window.DABIVO_PUBLIC_REVIEWS?.refreshCards();setNav(key==='category'?'all':key);root.querySelector('[data-home]').onclick=showHome;
   root.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;listing('category',b.dataset.category)});
-  const apply=()=>{let q=root.querySelector('#routeSearch').value.toLowerCase(),sort=root.querySelector('#routeSort').value;let filtered=a.filter(x=>(x.name+' '+x.category+' '+x.desc).toLowerCase().includes(q));if(sort==='rating')filtered.sort((x,y)=>parseFloat(y.rating.slice(1))-parseFloat(x.rating.slice(1)));if(sort==='name')filtered.sort((x,y)=>x.name.localeCompare(y.name));root.querySelector('#routeGrid').innerHTML=filtered.map(cardHTML).join('');root.querySelector('#routeEmpty').style.display=filtered.length?'none':'block'};
+  const apply=()=>{let q=root.querySelector('#routeSearch').value.toLowerCase(),sort=root.querySelector('#routeSort').value;let filtered=a.filter(x=>(x.name+' '+x.category+' '+x.desc).toLowerCase().includes(q));if(sort==='rating')filtered.sort((x,y)=>parseFloat(y.rating.slice(1))-parseFloat(x.rating.slice(1)));if(sort==='name')filtered.sort((x,y)=>x.name.localeCompare(y.name));root.querySelector('#routeGrid').innerHTML=filtered.map(cardHTML).join('');window.DABIVO_PUBLIC_REVIEWS?.refreshCards();root.querySelector('#routeEmpty').style.display=filtered.length?'none':'block'};
   root.querySelector('#routeSearch').oninput=apply;root.querySelector('#routeSort').onchange=apply;
  }
 
@@ -1177,7 +1177,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   }catch(err){const summary=document.getElementById('reviewSummary');if(summary)summary.textContent='تعذر تحميل التقييمات: '+(err.message||'خطأ غير معروف')}
   finally{}
  }
- window.DABIVO_PUBLIC_REVIEWS={load:loadReviews,refreshCards:()=>{const ids=[...new Set([...document.querySelectorAll("#cards .app[data-app-id]")].map(c=>c.dataset.appId).filter(Boolean))];ids.forEach(id=>loadReviews(id));}};
+ window.DABIVO_PUBLIC_REVIEWS={load:loadReviews,refreshCards:()=>{const ids=[...new Set([...document.querySelectorAll("[data-rating-app]")].map(el=>el.dataset.ratingApp).filter(Boolean))];ids.forEach(id=>loadReviews(id));}};
  root.addEventListener('click',async e=>{
   const dev=e.target.closest('[data-developer-profile]');
   if(dev){e.preventDefault();openDeveloper(dev.dataset.developerProfile);return}
