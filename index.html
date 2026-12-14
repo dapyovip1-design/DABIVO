@@ -776,7 +776,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    }).join(''):'<div class="empty-state">لا توجد تقييمات متاحة للعرض، أو لا توجد تقييمات بعد.</div>';
 
    content+='<h3>بلاغات المستخدمين</h3>';
-   const reports=remote.allReports||[];
+   const reports=(remote.allReports||[]).filter(r=>r.status==='pending'||r.status==='reviewing');
    content+=reports.length?reports.map(r=>'<article class="dev-app"><div class="account-actions" style="justify-content:space-between"><b>'+esc(r.app_name||'تطبيق غير متاح')+'</b>'+status(r.status)+'</div><p><b>المبلّغ:</b> '+esc(r.reporter_name||'مستخدم')+' · <b>السبب:</b> '+esc(r.reason_label||r.reason)+'</p><p>'+esc(r.details||'لم يضف المستخدم تفاصيل.')+'</p><small>'+(r.created_at?new Date(r.created_at).toLocaleString('ar-EG'):'')+'</small><div class="dev-field" style="margin-top:10px"><label>ملاحظة الإدارة (اختياري)</label><textarea data-report-note="'+esc(r.id)+'" maxlength="1000" placeholder="اكتب ملحوظة داخلية عن الإجراء...">'+esc(r.admin_note||'')+'</textarea></div><div class="account-actions"><button class="back-link" data-report-status="reviewing" data-report-id="'+esc(r.id)+'">قيد الفحص</button><button class="primary" data-report-status="resolved" data-report-id="'+esc(r.id)+'">تم اتخاذ إجراء</button><button class="back-link" data-report-status="dismissed" data-report-id="'+esc(r.id)+'">رفض البلاغ</button></div></article>').join(''):'<div class="empty-state">لا توجد بلاغات حتى الآن.</div>';
    content+='<h3>المطورون المعتمدون</h3>';
    content+=approved.length?approved.map(d=>'<article class="dev-app" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'+(d.avatar_url?'<img src="'+esc(d.avatar_url)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="developer-avatar">👨‍💻</span>')+'<div style="flex:1;min-width:150px"><b>'+esc(d.developer_name||'مطور')+'</b><div class="route-sub">'+esc(d.email||'')+'</div></div><button class="back-link" data-developer-profile="'+esc(d.user_id)+'">عرض الملف والتطبيقات</button></article>').join(''):'<div class="empty-state">لا يوجد مطورون معتمدون مسجلون.</div>';
@@ -1345,7 +1345,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    const id=reportAction.dataset.reportId,newStatus=reportAction.dataset.reportStatus,note=root.querySelector('[data-report-note="'+CSS.escape(id)+'"]')?.value||'';
    reportAction.disabled=true;reportAction.textContent='جارٍ الحفظ...';
    try{const {error}=await sb().rpc('admin_update_app_report',{p_report_id:id,p_status:newStatus,p_admin_note:note});if(error)throw error;await openPortal('admin')}
-   catch(err){alert('تعذر تحديث البلاغ: '+err.message);reportAction.disabled=false;reportAction.textContent='إعادة المحاولة'}
+   catch(err){alert('تعذر تحديث البلاغ: '+(err.message||JSON.stringify(err))+(err.code?'\nرمز الخطأ: '+err.code:''));reportAction.disabled=false;reportAction.textContent='إعادة المحاولة'}
    return;
   }
   const star=e.target.closest('[data-review-star]');
