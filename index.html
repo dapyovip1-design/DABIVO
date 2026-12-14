@@ -1178,6 +1178,9 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   }catch(err){console.error('DABIVO secure catalog:',err);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
+ const live=client.channel('dabivo-public-app-catalog')
+  .on('postgres_changes',{event:'*',schema:'public',table:'apps'},()=>{loadSecureCatalog()})
+  .subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')console.warn('DABIVO catalog realtime:',state)});
 })();
 </script>
 
@@ -1235,6 +1238,12 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   finally{}
  }
  window.DABIVO_PUBLIC_REVIEWS={load:loadReviews,refreshCards:()=>{const ids=[...new Set([...document.querySelectorAll("[data-rating-app]")].map(el=>el.dataset.ratingApp).filter(Boolean))];ids.forEach(id=>loadReviews(id));}};
+ const reviewsLive=sb()?.channel('dabivo-public-review-updates')
+  .on('postgres_changes',{event:'*',schema:'public',table:'app_reviews'},payload=>{
+   const appId=(payload.new||payload.old||{}).app_id;
+   if(appId&&document.getElementById('publicReviews')?.dataset.reviewApp===appId)loadReviews(appId);
+   if(appId)document.querySelectorAll('[data-rating-app="'+CSS.escape(appId)+'"]').forEach(()=>loadReviews(appId));
+  }).subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')console.warn('DABIVO review realtime:',state)});
  root.addEventListener('click',async e=>{
   const dev=e.target.closest('[data-developer-profile]');
   if(dev){e.preventDefault();openDeveloper(dev.dataset.developerProfile);return}
