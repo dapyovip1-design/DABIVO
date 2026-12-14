@@ -1,0 +1,10 @@
+{
+  "appId": "com.dabivo.store",
+  "appName": "DABIVO",
+  "webDir": "www",
+  "server": {
+    "url": "https://dapyovip1-design.github.io/DABIVO/",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
