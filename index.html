@@ -294,11 +294,11 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  <div class="install-dialog">
   <div class="mark" style="margin:0 auto 12px">D</div>
   <h2 id="dabivoInstallTitle">تحميل DABIVO</h2>
-  <p>اختار نوع جهازك لتحميل DABIVO أو إضافته إلى الشاشة الرئيسية.</p>
+  <p>اختار جهازك لإضافة DABIVO إلى الشاشة الرئيسية كتطبيق سريع، بدون تنزيل APK.</p>
   <button type="button" class="install-choice" id="dabivoAndroidChoice"><span>🤖</span><span style="font-size:14px">تحميل للأندرويد</span></button>
   <button type="button" class="install-choice" id="dabivoIosChoice"><span></span><span style="font-size:14px">تثبيت للآيفون</span></button>
   <div class="install-help" id="dabivoIosHelp">على الآيفون: افتح الموقع في Safari، واضغط زر المشاركة <b>مشاركة</b>، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها اضغط <b>إضافة</b>.</div>
-  <div class="install-help" id="dabivoAndroidHelp">سيتم تنزيل ملف APK الخاص بتطبيق DABIVO. بعد اكتمال التنزيل افتح الملف واسمح بالتثبيت إذا طلب Android ذلك.</div>
+  <div class="install-help" id="dabivoAndroidHelp">لإضافة DABIVO على Android: افتح قائمة Chrome (⋮) أعلى الشاشة، ثم اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها اضغط <b>تثبيت</b> أو <b>إضافة</b>. سيظهر رمز DABIVO على شاشة هاتفك مثل أي تطبيق. لا تحتاج إلى ملف APK.</div>
   <button type="button" class="install-close" id="dabivoInstallClose">إغلاق</button>
  </div>
 </div>
@@ -1525,9 +1525,39 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  });
  document.getElementById('dabivoInstallClose')?.addEventListener('click',close);
  modal?.addEventListener('click',e=>{if(e.target===modal)close()});
- document.getElementById('dabivoAndroidChoice')?.addEventListener('click',()=>{
+ let deferredInstallPrompt=null;
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+ });
+ window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  const help=document.getElementById('dabivoAndroidHelp');
+  if(help)help.innerHTML='<b>تم تثبيت DABIVO بنجاح!</b> ستجد أيقونة التطبيق على الشاشة الرئيسية.';
   showHelp('dabivoAndroidHelp');
-  window.location.href='https://github.com/dapyovip1-design/DABIVO/releases/download/android-latest/DABIVO.apk';
+ });
+ document.getElementById('dabivoAndroidChoice')?.addEventListener('click',async()=>{
+  if(window.matchMedia('(display-mode: standalone)').matches){
+   const help=document.getElementById('dabivoAndroidHelp');
+   if(help)help.innerHTML='<b>DABIVO مضاف بالفعل إلى الشاشة الرئيسية.</b>';
+   showHelp('dabivoAndroidHelp');
+   return;
+  }
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;
+   deferredInstallPrompt=null;
+   try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    const help=document.getElementById('dabivoAndroidHelp');
+    if(help)help.innerHTML=choice.outcome==='accepted'
+     ?'<b>تمت الموافقة على تثبيت DABIVO.</b> انتظر لحظات حتى يظهر على الشاشة الرئيسية.'
+     :'لم يتم التثبيت. يمكنك اختيار «إضافة إلى الشاشة الرئيسية» من قائمة Chrome (⋮).';
+   }catch(error){console.warn('DABIVO install prompt:',error)}
+   showHelp('dabivoAndroidHelp');
+  }else{
+   showHelp('dabivoAndroidHelp');
+  }
  });
  document.getElementById('dabivoIosChoice')?.addEventListener('click',()=>showHelp('dabivoIosHelp'));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
