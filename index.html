@@ -523,7 +523,11 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 
  async function detail(slug,directItem=null){
   let a=directItem||getAllStoreItems().find(x=>x.slug===slug);
-  if(!a)return;
+  // Resolve Supabase app IDs directly when the local catalogue is not ready.
+  if(!a&&typeof slug==='string'&&slug.startsWith('supabase-')&&typeof window.DABIVO_OPEN_SHARED_APP==='function'){
+   return window.DABIVO_OPEN_SHARED_APP(slug.slice('supabase-'.length));
+  }
+  if(!a){console.warn('DABIVO: app not found for slug',slug);return;}
   if(a.developerId&&window.DABIVO_SUPABASE){
    try{const {data,error}=await window.DABIVO_SUPABASE.rpc('get_public_developer_profile',{p_developer_id:a.developerId});if(!error){const p=Array.isArray(data)?data[0]:data;if(p?.developer_name)a.dev=p.developer_name;a.developerBio=p?.bio||'';}}catch(err){console.warn('Developer profile:',err)}
   }
