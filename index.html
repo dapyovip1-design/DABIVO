@@ -1437,20 +1437,40 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    finally{submit.disabled=false;submit.textContent='إرسال التقييم'}
   }
  });
- const sharedAppSlug=new URLSearchParams(window.location.search).get('app');
- if(sharedAppSlug){
+ const sharedAppParam=new URLSearchParams(window.location.search).get('app');
+ if(sharedAppParam){
+  const sharedAppId=sharedAppParam.startsWith('supabase-')?sharedAppParam.slice(9):sharedAppParam;
+  let sharedOpened=false;
   const openSharedApp=()=>{
-   const found=getAllStoreItems().some(item=>item.slug===sharedAppSlug);
-   if(found){detail(sharedAppSlug);return true;}
+   if(sharedOpened)return true;
+   try{
+    const items=getAllStoreItems();
+    const found=items.find(item=>item.slug===sharedAppParam||item.appId===sharedAppId);
+    if(found&&found.slug){
+     sharedOpened=true;
+     detail(found.slug);
+     return true;
+    }
+   }catch(err){console.warn('DABIVO shared app lookup:',err)}
    return false;
   };
-  const openedImmediately=openSharedApp();
-  if(!openedImmediately&&!window.DABIVO_CATALOG_READY){
+  if(!openSharedApp()){
+   const cards=document.getElementById('cards');
+   const observer=cards?new MutationObserver(()=>{
+    if(openSharedApp())observer.disconnect();
+   }):null;
+   if(observer)observer.observe(cards,{childList:true,subtree:true});
    window.addEventListener('dabivo-catalog-ready',()=>{
-    if(!openSharedApp())console.warn('DABIVO shared app was not found in the published catalog:',sharedAppSlug);
-   },{once:true});
-  }else if(!openedImmediately){
-   console.warn('DABIVO shared app was not found in the published catalog:',sharedAppSlug);
+    if(openSharedApp())observer?.disconnect();
+   });
+   // Covers catalogs that finish loading before the event listener is attached.
+   let attempts=0;
+   const retry=()=>{
+    if(openSharedApp()){observer?.disconnect();return;}
+    if(++attempts<40)setTimeout(retry,250);
+    else observer?.disconnect();
+   };
+   setTimeout(retry,250);
   }
  }
  const observer=new MutationObserver(()=>{
