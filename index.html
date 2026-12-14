@@ -1441,9 +1441,12 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    if(found){detail(sharedAppSlug);return true;}
    return false;
   };
-  if(!openSharedApp()&&!window.DABIVO_CATALOG_READY){
-   window.addEventListener('dabivo-catalog-ready',openSharedApp,{once:true});
-  }else if(!openSharedApp()){
+  const openedImmediately=openSharedApp();
+  if(!openedImmediately&&!window.DABIVO_CATALOG_READY){
+   window.addEventListener('dabivo-catalog-ready',()=>{
+    if(!openSharedApp())console.warn('DABIVO shared app was not found in the published catalog:',sharedAppSlug);
+   },{once:true});
+  }else if(!openedImmediately){
    console.warn('DABIVO shared app was not found in the published catalog:',sharedAppSlug);
   }
  }
