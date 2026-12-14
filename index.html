@@ -1323,6 +1323,27 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   }
   const dev=e.target.closest('[data-developer-profile]');
   if(dev){e.preventDefault();openDeveloper(dev.dataset.developerProfile);return}
+  const reportForm=e.target.closest('#appReportForm');
+  if(reportForm){
+   e.preventDefault();const user=window.DABIVO_AUTH?.user,feedback=document.getElementById('appReportFeedback'),button=reportForm.querySelector('[type="submit"]');
+   if(!user){if(feedback)feedback.textContent='سجّل الدخول أولًا لإرسال بلاغ.';return}
+   const appId=reportForm.querySelector('[data-report-app]')?.dataset.reportApp,formData=new FormData(reportForm),reason=String(formData.get('reason')||''),details=String(formData.get('details')||'').trim();
+   if(!reason){if(feedback)feedback.textContent='اختر سبب البلاغ.';return}
+   button.disabled=true;button.textContent='جارٍ إرسال البلاغ...';
+   try{const {error}=await sb().rpc('submit_app_report',{p_app_id:appId,p_reason:reason,p_details:details});if(error)throw error;if(feedback)feedback.textContent='تم استلام بلاغك بنجاح. ستراجعه إدارة DABIVO.';reportForm.reset()}
+   catch(err){if(feedback)feedback.textContent='تعذر إرسال البلاغ: '+(err.message||'خطأ غير معروف')}
+   finally{button.disabled=false;button.textContent='إرسال البلاغ بسرية'}
+   return;
+  }
+  const reportAction=e.target.closest('[data-report-status]');
+  if(reportAction){
+   e.preventDefault();if(window.DABIVO_AUTH?.profile?.role!=='admin')return alert('هذه الصلاحية للإدارة فقط.');
+   const id=reportAction.dataset.reportId,newStatus=reportAction.dataset.reportStatus,note=root.querySelector('[data-report-note="'+CSS.escape(id)+'"]')?.value||'';
+   reportAction.disabled=true;reportAction.textContent='جارٍ الحفظ...';
+   try{const {error}=await sb().rpc('admin_update_app_report',{p_report_id:id,p_status:newStatus,p_admin_note:note});if(error)throw error;await openPortal('admin')}
+   catch(err){alert('تعذر تحديث البلاغ: '+err.message);reportAction.disabled=false;reportAction.textContent='إعادة المحاولة'}
+   return;
+  }
   const star=e.target.closest('[data-review-star]');
   if(star){chosen=Number(star.dataset.reviewStar);root.querySelectorAll('[data-review-star]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.reviewStar)<=chosen));return}
   const submit=e.target.closest('[data-review-submit]');
