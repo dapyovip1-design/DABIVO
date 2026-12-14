@@ -1248,18 +1248,36 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  if(!client||!host)return;
  const esc=(v)=>String(v??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function loadSecureCatalog(){
+  const showCatalogError=(message)=>{
+   let box=document.getElementById('dabivoCatalogError');
+   if(!box){box=document.createElement('div');box.id='dabivoCatalogError';box.style.cssText='margin:14px auto;padding:12px 16px;max-width:900px;border:1px solid #a34b59;border-radius:12px;background:#301923;color:#ffe2e7;text-align:center;line-height:1.8';host.parentElement?.insertBefore(box,host);}
+   box.textContent='تعذر تحميل التطبيقات المنشورة من قاعدة البيانات: '+message+' — حدّث الصفحة أو راجع صلاحيات قراءة جدول apps.';
+  };
   try{
    const appsResult=await client.from('apps').select('id,developer_id,name,app_type,category,description,status,created_at,icon_url,screenshots').eq('status','published').order('created_at',{ascending:false});
    if(appsResult.error)throw appsResult.error;
-   const apps=(appsResult.data||[]);if(!apps.length){window.DABIVO_CATALOG_READY=true;window.DABIVO_CATALOG_READY=true;window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));return;}
-   const ids=apps.map((a)=>a.id);
+   const apps=appsResult.data||[];
+   if(!apps.length){
+    window.DABIVO_CATALOG_READY=true;
+    let empty=document.getElementById('dabivoCatalogEmpty');
+    if(!empty){empty=document.createElement('div');empty.id='dabivoCatalogEmpty';empty.style.cssText='padding:22px;text-align:center;color:#a9bdd7';host.appendChild(empty);}
+    empty.textContent='لا توجد تطبيقات منشورة حاليًا.';
+    window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));
+    return;
+   }
+   const ids=apps.map(a=>a.id);
+   let versions=[];
    const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).order('created_at',{ascending:false});
-   if(versionsResult.error)throw versionsResult.error;
+   if(versionsResult.error){
+    console.warn('DABIVO app versions unavailable:',versionsResult.error.message);
+    showCatalogError('تم جلب التطبيقات، لكن تعذر جلب بيانات الإصدارات: '+versionsResult.error.message);
+   }else versions=versionsResult.data||[];
    const newestAny=new Map(),newestSafe=new Map();
-   for(const v of (versionsResult.data||[])){
+   for(const v of versions){
     if(!newestAny.has(v.app_id))newestAny.set(v.app_id,v);
     if(!newestSafe.has(v.app_id)&&String(v.file_name||'').toLowerCase().endsWith('.apk')&&v.scan_status==='clean'&&v.signature_status==='valid')newestSafe.set(v.app_id,v);
    }
+   document.getElementById('dabivoCatalogEmpty')?.remove();
    for(const app of apps){
     if(host.querySelector('[data-remote-app="1"][data-app-id="'+CSS.escape(app.id)+'"]'))continue;
     const v=newestSafe.get(app.id)||newestAny.get(app.id)||null;
@@ -1270,16 +1288,21 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     card.dataset.name='supabase-'+app.id;card.dataset.version=v?(v.version_name||v.version||'1.0.0'):'—';card.dataset.developer='DABIVO Developer';card.dataset.developerId=app.developer_id;
     card.dataset.downloads='0';card.dataset.versionId=safeVersion?.id||'';card.dataset.fileName=safeVersion?.file_name||'';card.dataset.iconUrl=app.icon_url||'';card.dataset.screenshots=JSON.stringify(Array.isArray(app.screenshots)?app.screenshots:[]);
     card.dataset.added=(app.created_at||'').slice(0,10).replace(/-/g,'');
-    card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'">'+(app.icon_url?'<img src="'+esc(app.icon_url)+'" alt="">':(game?'🎮':'📦'))+'</div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating" data-rating-app="' + esc(app.id) + '"></div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v?.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
+    card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'">'+(app.icon_url?'<img src="'+esc(app.icon_url)+'" alt="">':(game?'🎮':'📦'))+'</div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating" data-rating-app="'+esc(app.id)+'"></div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v?.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
     host.prepend(card);
    }
    window.DABIVO_PUBLIC_REVIEWS?.refreshCards();
-    window.DABIVO_CATALOG_READY=true;
-    const total=host.querySelectorAll('.app').length;
+   window.DABIVO_CATALOG_READY=true;
+   const total=host.querySelectorAll('.app').length;
    const empty=document.getElementById('empty');if(empty)empty.style.display=total?'none':'block';
    const count=document.getElementById('resultCount');if(count)count.textContent=total+' عناصر';
    window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));
-  }catch(err){console.error('DABIVO secure catalog:',err);}
+  }catch(err){
+   console.error('DABIVO secure catalog:',err);
+   showCatalogError(err?.message||String(err));
+   window.DABIVO_CATALOG_READY=true;
+   window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
  const live=client.channel('dabivo-public-app-catalog')
