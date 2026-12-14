@@ -13,6 +13,10 @@ create table if not exists public.app_reviews (
   constraint app_reviews_comment_length check (char_length(comment) <= 1000)
 );
 
+-- Existing installations may already have app_reviews without the comment column.
+alter table public.app_reviews
+  add column if not exists comment text not null default '';
+
 create index if not exists app_reviews_app_created_idx
   on public.app_reviews(app_id, created_at desc);
 
