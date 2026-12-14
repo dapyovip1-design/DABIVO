@@ -700,7 +700,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     client.from('apps').select('id,developer_id,name,status,category,description,created_at').order('created_at',{ascending:false}).limit(100),
     client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at').order('created_at',{ascending:false}).limit(300)
    ]);
-   remote.allRequests=rq.data||[];remote.allApps=ar.data||[];remote.allVersions=vr.data||[];
+   remote.allRequests=(rq.data||[]).filter(x=>x.status==='pending');remote.allApps=(ar.data||[]).filter(x=>x.status==='pending');remote.allVersions=vr.data||[];
    addError('طلبات الإدارة: ',rq.error);addError('تطبيقات الإدارة: ',ar.error);addError('إصدارات الإدارة: ',vr.error);
    remote.apps=remote.allApps;remote.versions=remote.allVersions;
   }else{
@@ -1092,7 +1092,54 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  async function openPortal(which){if(!user()){alert('سجّل الدخول أولًا.');return}if(which==='admin'&&!isAdmin())return;await loadRemote();tab=which;render();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('nav')?.classList.remove('open')}
  btn.addEventListener('click',()=>openPortal('dashboard'));
  adminBtn?.addEventListener('click',()=>openPortal('admin'));
- function syncAdmin(){if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'}syncAdmin();window.addEventListener('dabivo-auth-change',syncAdmin);
+ let realtimeChannel=null,realtimeRefreshTimer=null,lastRealtimeNotice='';
+ function realtimeNotice(message){
+  let el=document.getElementById('dabivoRealtimeNotice');
+  if(!el){el=document.createElement('div');el.id='dabivoRealtimeNotice';el.style.cssText='position:fixed;z-index:99999;top:16px;left:16px;right:16px;max-width:520px;margin:auto;padding:12px 16px;border:1px solid #3676a8;border-radius:12px;background:#10243a;color:#eaf5ff;box-shadow:0 8px 30px #0006;text-align:center;font-size:14px';document.body.appendChild(el)}
+  el.textContent=message;el.style.display='block';clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>{el.style.display='none'},5500);
+ }
+ function startRealtime(){
+  const client=sb(),u=user();if(!client||!u)return;
+  if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}
+  let channel=client.channel('dabivo-live-'+u.id);
+  channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'developer_applications'},payload=>{
+    const row=payload.new||payload.old||{};
+    if(isAdmin()||row.user_id===u.id){
+      realtimeNotice(isAdmin()?'وصل تحديث جديد في طلبات المطورين.':'تم تحديث حالة طلب المطور الخاص بك.');
+      scheduleRealtimeRefresh();
+    }
+  }).on('postgres_changes',{event:'*',schema:'public',table:'apps'},payload=>{
+    const row=payload.new||payload.old||{};
+    if(isAdmin()||row.developer_id===u.id){
+      realtimeNotice(isAdmin()?'وصل طلب أو تحديث جديد لتطبيق.':'تم تحديث حالة تطبيقك أو لعبتك.');
+      scheduleRealtimeRefresh();
+    }
+  }).on('postgres_changes',{event:'*',schema:'public',table:'app_reviews'},payload=>{
+    const row=payload.new||payload.old||{};
+    if(tab==='app-feedback'&&row.app_id===feedbackAppId){
+      scheduleRealtimeRefresh();
+    }
+    if(isAdmin()||remote.apps.some(a=>a.id===row.app_id)){
+      realtimeNotice('تم تحديث تقييم أو تعليق على أحد التطبيقات.');
+      scheduleRealtimeRefresh();
+    }
+  });
+  realtimeChannel=channel.subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')console.warn('DABIVO realtime:',state)});
+ }
+ function scheduleRealtimeRefresh(){
+  clearTimeout(realtimeRefreshTimer);
+  realtimeRefreshTimer=setTimeout(async()=>{
+   if(!user())return;
+   try{
+    await loadRemote();
+    if(tab==='app-feedback'&&feedbackAppId)await loadDeveloperFeedback(feedbackAppId);
+    if(root.classList.contains('active'))render();
+   }catch(e){console.warn('Realtime refresh:',e.message)}
+  },350);
+ }
+ function syncAdmin(){if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'}syncAdmin();
+ window.addEventListener('dabivo-auth-change',()=>{syncAdmin();startRealtime()});
+ startRealtime();
 })();
 </script>
 
