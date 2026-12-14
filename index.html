@@ -1293,6 +1293,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    }
    window.DABIVO_PUBLIC_REVIEWS?.refreshCards();
    window.DABIVO_CATALOG_READY=true;
+   window.DABIVO_CATALOG_UPDATED_AT=new Date().toISOString();
    const total=host.querySelectorAll('.app').length;
    const empty=document.getElementById('empty');if(empty)empty.style.display=total?'none':'block';
    const count=document.getElementById('resultCount');if(count)count.textContent=total+' عناصر';
