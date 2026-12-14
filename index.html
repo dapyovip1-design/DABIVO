@@ -704,6 +704,16 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   if(tab==='reviews'){let list=Object.entries(db.reviews).flatMap(([slug,arr])=>arr.filter(x=>x.email===u.email).map(x=>({...x,slug}))).reverse();content=`${list.map(x=>`<div class="review-item"><b>${esc(x.name)}</b> <span style="color:#ffc85c">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</span><p>${esc(x.text||'بدون تعليق')}</p><small>${new Date(x.date).toLocaleDateString('ar-EG')}</small></div>`).join('')}${list.length?'':'<div class="empty-state">لم ترسل أي تقييم بعد.</div>'}`}
   root.innerHTML=`<div class="route-tools"><div><span class="crumb" id="accountHome">← العودة للرئيسية</span><h1 class="route-title">حسابي</h1><p class="route-sub">إدارة ملفك ومحتواك المحفوظ.</p></div></div><div class="account-tabs">${tabs.map(([k,v])=>`<button data-account-tab="${k}" class="${tab===k?'active':''}">${v}</button>`).join('')}</div>${content}`;
   $('accountHome').onclick=backHome;root.querySelectorAll('[data-account-tab]').forEach(b=>b.onclick=()=>accountPage(b.dataset.accountTab));
+  if(tab==='downloads'){
+   root.querySelectorAll('[data-detail]').forEach(button=>{
+    button.onclick=e=>{
+     e.preventDefault();
+     e.stopPropagation();
+     const slug=button.getAttribute('data-detail');
+     if(slug)detail(slug);
+    };
+   });
+  }
   if(tab==='profile'){
    let fileData='';$('avatarFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){$('profileMsg').textContent='حجم الصورة يجب ألا يتجاوز 2 ميجابايت.';return}let rd=new FileReader();rd.onload=()=>{fileData=rd.result;$('avatarPreview').src=fileData;$('avatarPreview').style.display='block';$('avatarFallback').style.display='none'};rd.readAsDataURL(f)};
    $('saveProfile').onclick=async()=>{
