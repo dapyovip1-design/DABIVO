@@ -1253,20 +1253,24 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    if(appsResult.error)throw appsResult.error;
    const apps=(appsResult.data||[]);if(!apps.length){window.DABIVO_CATALOG_READY=true;window.DABIVO_CATALOG_READY=true;window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));return;}
    const ids=apps.map((a)=>a.id);
-   const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).ilike('file_name','%.apk').eq('scan_status','clean').eq('signature_status','valid').order('created_at',{ascending:false});
+   const versionsResult=await client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).order('created_at',{ascending:false});
    if(versionsResult.error)throw versionsResult.error;
-   const newest=new Map();
-   for(const v of (versionsResult.data||[])){if(!newest.has(v.app_id))newest.set(v.app_id,v);}
+   const newestAny=new Map(),newestSafe=new Map();
+   for(const v of (versionsResult.data||[])){
+    if(!newestAny.has(v.app_id))newestAny.set(v.app_id,v);
+    if(!newestSafe.has(v.app_id)&&String(v.file_name||'').toLowerCase().endsWith('.apk')&&v.scan_status==='clean'&&v.signature_status==='valid')newestSafe.set(v.app_id,v);
+   }
    for(const app of apps){
-    const v=newest.get(app.id);
-    if(!v||host.querySelector('[data-remote-app="1"][data-app-id="'+CSS.escape(app.id)+'"]'))continue;
-    const game=app.app_type==='game',icon=game?'🎮':'📦',category=app.category||(game?'لعبة':'تطبيق');
+    if(host.querySelector('[data-remote-app="1"][data-app-id="'+CSS.escape(app.id)+'"]'))continue;
+    const v=newestSafe.get(app.id)||newestAny.get(app.id)||null;
+    const safeVersion=newestSafe.get(app.id)||null;
+    const game=app.app_type==='game',category=app.category||(game?'لعبة':'تطبيق');
     const card=document.createElement('article');card.className='app';
     card.dataset.remoteApp='1';card.dataset.appId=app.id;card.dataset.type=game?'games':'apps';card.dataset.cat=game?'action':'tools';
-    card.dataset.name='supabase-'+app.id;card.dataset.version=v.version_name||v.version||'1.0.0';card.dataset.developer='DABIVO Developer';card.dataset.developerId=app.developer_id;
-    card.dataset.downloads='0';card.dataset.appId=app.id;card.dataset.versionId=v.id;card.dataset.fileName=v.file_name||((app.name||'app')+'.apk');card.dataset.iconUrl=app.icon_url||'';card.dataset.screenshots=JSON.stringify(Array.isArray(app.screenshots)?app.screenshots:[]);
+    card.dataset.name='supabase-'+app.id;card.dataset.version=v?(v.version_name||v.version||'1.0.0'):'—';card.dataset.developer='DABIVO Developer';card.dataset.developerId=app.developer_id;
+    card.dataset.downloads='0';card.dataset.versionId=safeVersion?.id||'';card.dataset.fileName=safeVersion?.file_name||'';card.dataset.iconUrl=app.icon_url||'';card.dataset.screenshots=JSON.stringify(Array.isArray(app.screenshots)?app.screenshots:[]);
     card.dataset.added=(app.created_at||'').slice(0,10).replace(/-/g,'');
-    card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'"><img src="'+esc(app.icon_url)+'" alt=""></div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating" data-rating-app="' + esc(app.id) + '"></div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
+    card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'">'+(app.icon_url?'<img src="'+esc(app.icon_url)+'" alt="">':(game?'🎮':'📦'))+'</div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating" data-rating-app="' + esc(app.id) + '"></div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v?.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
     host.prepend(card);
    }
    window.DABIVO_PUBLIC_REVIEWS?.refreshCards();
