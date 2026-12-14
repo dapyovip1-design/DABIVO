@@ -1356,7 +1356,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    e.preventDefault();if(window.DABIVO_AUTH?.profile?.role!=='admin')return alert('هذه الصلاحية للإدارة فقط.');
    const id=reportAction.dataset.reportId,newStatus=reportAction.dataset.reportStatus,note=root.querySelector('[data-report-note="'+CSS.escape(id)+'"]')?.value||'';
    reportAction.disabled=true;reportAction.textContent='جارٍ الحفظ...';
-   try{const {data,error}=await sb().rpc('admin_update_app_report',{p_report_id:id,p_status:newStatus,p_admin_note:note});if(error)throw error;if(data!==true)throw new Error('لم تؤكد قاعدة البيانات حفظ التغيير.');await openPortal('admin')}
+   try{const {data,error}=await sb().rpc('admin_update_app_report',{p_report_id:id,p_status:newStatus,p_admin_note:note});if(error)throw error;if(data!==true)throw new Error('لم تؤكد قاعدة البيانات حفظ التغيير.');const reportCard=reportAction.closest('.dev-app');if(reportCard)reportCard.remove();if(!root.querySelector('[data-report-status]')){const empty=document.createElement('div');empty.className='empty-state';empty.textContent='لا توجد بلاغات قيد المراجعة حاليًا.';const heading=[...root.querySelectorAll('h3')].find(h=>h.textContent.includes('البلاغات'));if(heading)heading.insertAdjacentElement('afterend',empty)}alert(newStatus==='dismissed'?'تم رفض البلاغ بنجاح.':'تم تحديث حالة البلاغ بنجاح.')}
    catch(err){console.error('DABIVO report update failed:',err);alert('تعذر تحديث البلاغ: '+(err.message||JSON.stringify(err))+(err.code?'\nرمز الخطأ: '+err.code:'')+(err.details?'\nالتفاصيل: '+err.details:''));reportAction.disabled=false;reportAction.textContent='إعادة المحاولة'}
    return;
   }
