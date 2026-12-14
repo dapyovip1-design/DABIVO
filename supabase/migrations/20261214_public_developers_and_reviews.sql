@@ -16,6 +16,8 @@ create table if not exists public.app_reviews (
 -- Existing installations may already have app_reviews without the comment column.
 alter table public.app_reviews
   add column if not exists comment text not null default '';
+alter table public.app_reviews
+  add column if not exists updated_at timestamptz not null default now();
 
 create index if not exists app_reviews_app_created_idx
   on public.app_reviews(app_id, created_at desc);
