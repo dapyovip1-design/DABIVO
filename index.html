@@ -558,6 +558,12 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  }
 
  document.addEventListener('click',e=>{
+  const home=e.target.closest('[data-home]');
+  if(home){
+   e.preventDefault();e.stopImmediatePropagation();showHome();
+   document.querySelector('#nav')?.classList.remove('open');
+   return;
+  }
   const about=e.target.closest('[data-about]');
   if(about){
    e.preventDefault();e.stopImmediatePropagation();showRoute('about');
