@@ -761,7 +761,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    const f=new FormData(appEditForm),icon=f.get('icon'),shots=f.getAll('screenshots').filter(x=>x instanceof File&&x.size);
    if(shots.length&&!([4,8].includes(shots.length))){msg('editDeveloperAppMsg','اختر 4 أو 8 صور بالضبط.');return}
    if(icon instanceof File&&icon.size>2*1024*1024){msg('editDeveloperAppMsg','حجم الأيقونة يجب ألا يتجاوز 2MB.');return}
-   if(icon instanceof File&&icon.size&&!/^image\\/(png|jpeg|webp)$/i.test(icon.type)){msg('editDeveloperAppMsg','صيغة الأيقونة يجب أن تكون PNG أو JPG أو WebP.');return}
+   if(icon instanceof File&&icon.size&&!/^image\/(png|jpeg|webp)$/i.test(icon.type)){msg('editDeveloperAppMsg','صيغة الأيقونة يجب أن تكون PNG أو JPG أو WebP.');return}
    busy=true;const submit=appEditForm.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='جارٍ حفظ التعديلات...';
    try{
     const client=sb(),u=user(),stamp=Date.now(),folder=u.id+'/'+app.id;
@@ -783,7 +783,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   root.querySelectorAll('[data-version-form]').forEach(form=>form.onsubmit=async e=>{
    e.preventDefault();if(busy)return;
    const appId=form.dataset.versionForm,f=new FormData(form),version=String(f.get('version')||'').trim(),file=f.get('package'),note=root.querySelector('[data-version-msg="'+CSS.escape(appId)+'"]'),button=form.querySelector('button[type="submit"]');
-   if(!version||!(file instanceof File)||!file.size||!/\\.apk$/i.test(file.name)){if(note)note.textContent='أدخل رقم إصدار واختر ملف APK صحيحًا.';return}
+   if(!version||!(file instanceof File)||!file.size||!/\.apk$/i.test(file.name)){if(note)note.textContent='أدخل رقم إصدار واختر ملف APK صحيحًا.';return}
    busy=true;button.disabled=true;button.textContent='جارٍ رفع الإصدار...';
    const api='https://livqlruetqjoxpoyaios.supabase.co/functions/v1/google-drive-upload';
    const call=async(payload)=>{const session=(await sb().auth.getSession()).data?.session;if(!session?.access_token)throw new Error('انتهت جلسة الدخول.');const res=await fetch(api,{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok||data.success===false)throw new Error(data.error||data.message||'فشل طلب الرفع.');return data};
