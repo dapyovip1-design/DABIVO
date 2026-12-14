@@ -695,13 +695,14 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   remote={ownerId:u.id,request:null,apps:[],versions:[],users:0,error:'جارٍ تحميل البيانات...'};
   const addError=(label,error)=>{if(error)remote.error+=(remote.error?' | ':'')+label+error.message};
   if(admin){
-   const [rq,ar,vr]=await Promise.all([
+   const [rq,ar,vr,rv]=await Promise.all([
     client.from('developer_applications').select('id,user_id,developer_name,email,bio,avatar_url,status,created_at').order('created_at',{ascending:false}).limit(200),
     client.from('apps').select('id,developer_id,name,app_type,status,category,description,icon_url,screenshots,created_at').order('created_at',{ascending:false}).limit(200),
-    client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at').order('created_at',{ascending:false}).limit(300)
+    client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at').order('created_at',{ascending:false}).limit(300),
+    client.from('app_reviews').select('id,app_id,rating,comment,created_at,developer_reply').order('created_at',{ascending:false}).limit(100)
    ]);
-   remote.allRequests=rq.data||[];remote.allApps=ar.data||[];remote.allVersions=vr.data||[];
-   addError('طلبات الإدارة: ',rq.error);addError('تطبيقات الإدارة: ',ar.error);addError('إصدارات الإدارة: ',vr.error);
+   remote.allRequests=rq.data||[];remote.allApps=ar.data||[];remote.allVersions=vr.data||[];remote.allReviews=rv.data||[];
+   addError('طلبات الإدارة: ',rq.error);addError('تطبيقات الإدارة: ',ar.error);addError('إصدارات الإدارة: ',vr.error);addError('تقييمات الإدارة: ',rv.error);
    remote.apps=remote.allApps;remote.versions=remote.allVersions;
   }else{
    const [rq,ar]=await Promise.all([
@@ -765,6 +766,14 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const d=devById(a.developer_id),v=(remote.allVersions||[]).find(x=>x.app_id===a.id);
     return '<article class="dev-app"><div style="display:flex;align-items:center;gap:10px">'+(a.icon_url?'<img src="'+esc(a.icon_url)+'" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover">':'<span class="developer-avatar">📦</span>')+'<div><b>'+esc(a.name)+'</b> '+status(a.status)+'<div class="route-sub">'+esc(a.category||'')+' · '+(a.app_type==='game'?'لعبة':'تطبيق')+'</div></div></div><p>'+esc(a.description||'')+'</p><small>المطور: '+esc(d?.developer_name||'غير معروف')+' · الإصدار: '+esc(v?.version_name||v?.version||'غير متاح')+'</small><div class="account-actions">'+(d?'<button class="back-link" data-developer-profile="'+esc(a.developer_id)+'">عرض ملف المطور وتطبيقاته</button>':'')+'<button class="back-link" data-admin-delete-app="'+esc(a.id)+'" data-app-name="'+esc(a.name)+'" style="border-color:#a34b59;color:#ffabb4">حذف التطبيق</button></div></article>';
    }).join(''):'<div class="empty-state">لا توجد تطبيقات منشورة حاليًا.</div>';
+
+   content+='<h3>التقييمات والتعليقات الأخيرة</h3>';
+   const reviews=remote.allReviews||[];
+   content+=reviews.length?reviews.map(r=>{
+    const app=(remote.allApps||[]).find(a=>a.id===r.app_id);
+    return '<article class="dev-app"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(app?.name||'تطبيق محذوف أو غير متاح')+'</b><span class="public-review-stars">'+('★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+'☆'.repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0))))+'</span></div><p>'+esc(r.comment||'تقييم بدون تعليق')+'</p>'+(r.developer_reply?'<small>رد المطور: '+esc(r.developer_reply)+'</small>':'<small>لم يرد المطور بعد.</small>')+'<div class="route-sub">'+(r.created_at?new Date(r.created_at).toLocaleDateString('ar-EG'):'')+'</div></article>';
+   }).join(''):'<div class="empty-state">لا توجد تقييمات متاحة للعرض، أو لا توجد تقييمات بعد.</div>';
+
    content+='<h3>المطورون المعتمدون</h3>';
    content+=approved.length?approved.map(d=>'<article class="dev-app" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'+(d.avatar_url?'<img src="'+esc(d.avatar_url)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="developer-avatar">👨‍💻</span>')+'<div style="flex:1;min-width:150px"><b>'+esc(d.developer_name||'مطور')+'</b><div class="route-sub">'+esc(d.email||'')+'</div></div><button class="back-link" data-developer-profile="'+esc(d.user_id)+'">عرض الملف والتطبيقات</button></article>').join(''):'<div class="empty-state">لا يوجد مطورون معتمدون مسجلون.</div>';
   }
