@@ -195,6 +195,6 @@ revoke all on function public.delete_app_review_comment_by_developer(uuid) from 
 
 grant execute on function public.get_developer_app_feedback(uuid) to authenticated;
 grant execute on function public.reply_to_app_review(uuid, text) to authenticated;
-grant execute on function public.delete_app_review_by_developer(uuid) to authenticated;
+grant execute on function public.delete_app_review_comment_by_developer(uuid) to authenticated;
 
 commit;
