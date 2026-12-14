@@ -25,7 +25,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   select r.id,
          r.user_id,
          coalesce(nullif(trim(p.display_name), ''), 'مستخدم DABIVO'),
@@ -40,7 +40,7 @@ as $
   where r.app_id = p_app_id
   order by r.created_at desc
   limit 200;
-$;
+$$;
 
 create or replace function public.get_developer_app_feedback(p_app_id uuid)
 returns jsonb
@@ -48,7 +48,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
-as $$
+as $$$
 declare
   v_user_id uuid := auth.uid();
   v_result jsonb;
@@ -120,7 +120,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
+as $$$
 declare
   v_user_id uuid := auth.uid();
   v_reply text := trim(coalesce(p_reply, ''));
@@ -157,7 +157,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
 begin
@@ -184,7 +184,7 @@ begin
 
   return true;
 end;
-$;
+$$;
 
 revoke all on function public.get_public_app_reviews(uuid) from public;
 grant execute on function public.get_public_app_reviews(uuid) to anon, authenticated;
