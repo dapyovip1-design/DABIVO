@@ -699,7 +699,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     client.from('developer_applications').select('id,user_id,developer_name,email,bio,avatar_url,status,created_at').order('created_at',{ascending:false}).limit(200),
     client.from('apps').select('id,developer_id,name,app_type,status,category,description,icon_url,screenshots,created_at').order('created_at',{ascending:false}).limit(200),
     client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at').order('created_at',{ascending:false}).limit(300),
-    client.from('app_reviews').select('id,app_id,rating,comment,created_at,developer_reply').order('created_at',{ascending:false}).limit(100)
+    client.rpc('admin_get_recent_app_reviews')
    ]);
    remote.allRequests=rq.data||[];remote.allApps=ar.data||[];remote.allVersions=vr.data||[];remote.allReviews=rv.data||[];
    addError('طلبات الإدارة: ',rq.error);addError('تطبيقات الإدارة: ',ar.error);addError('إصدارات الإدارة: ',vr.error);addError('تقييمات الإدارة: ',rv.error);
