@@ -186,6 +186,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 .admin-meta-grid div small{display:block;color:#8fa2bf;font-size:10px}
 .badge-published{display:inline-block;background:#144935;color:#7ef5b8;border:1px solid #257a59;font-size:10px;padding:2px 7px;border-radius:6px;margin-right:5px}
 
+.developer-link{border:0;background:transparent;color:#65caff;padding:0;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.developer-link:hover{color:#fff}.developer-profile-head{display:flex;align-items:center;gap:15px;padding:22px;background:linear-gradient(110deg,#112a50,#101c30 65%,#10386a);border:1px solid #2b65b45c;border-radius:20px;margin:16px 0}.developer-avatar{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:#1b4b83;font-size:30px;flex:none}.public-review-card{padding:13px 0;border-bottom:1px solid var(--line)}.public-review-card:last-child{border-bottom:0}.public-review-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.public-review-stars{color:#ffc85c;letter-spacing:2px}.public-review-comment{color:#c4d2e6;font-size:12px;line-height:1.9;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.public-review-date{color:#8194af;font-size:10px}
+
 /* Responsive Breakpoints */
 @media(max-width:900px){
   .cards,.route-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -418,6 +420,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     iconClass:c.querySelector('.appicon').className,
     size:c.querySelector('.size').textContent.split('·')[0].trim(),
     version:c.dataset.version||'1.0.0',
+    appId:c.dataset.appId||'',
+    developerId:c.dataset.developerId||'',
     dev:c.dataset.developer||'DABIVO Studio',
     downloads:+c.dataset.downloads||0,
     rating:c.querySelector('.rating').textContent,
@@ -451,18 +455,21 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   root.querySelector('#routeSearch').oninput=apply;root.querySelector('#routeSort').onchange=apply;
  }
 
- function detail(slug){
+ async function detail(slug){
   let a=getAllStoreItems().find(x=>x.slug===slug);
   if(!a)return;
+  if(a.developerId&&window.DABIVO_SUPABASE){
+   try{const {data,error}=await window.DABIVO_SUPABASE.rpc('get_public_developer_profile',{p_developer_id:a.developerId});if(!error){const p=Array.isArray(data)?data[0]:data;if(p?.developer_name)a.dev=p.developer_name;a.developerBio=p?.bio||'';}}catch(err){console.warn('Developer profile:',err)}
+  }
   showRoute('detail');
   setNav(a.type);
   const hasSecureFile = Boolean(a.isRemoteApp && a.versionId);
-  const downloadBtnLabel = hasSecureFile ? `⬇ تنزيل الملف (${esc(a.fileName || 'APK')})` : '⬇ التنزيل غير متاح';
+  const downloadBtnLabel = hasSecureFile ? '⬇ تنزيل' : '⬇ التنزيل غير متاح';
   const disclaimerHtml = hasSecureFile
     ? `<p class="warning" style="background:#113328;border-color:#247358;color:#9df5c8">هذا الإصدار اجتاز فحص الأمان والتحقق من التوقيع. يتم إنشاء رابط تنزيل مؤقت وآمن عند الضغط على الزر.</p>`
     : `<p class="warning">لا يتوفر لهذا العنصر ملف تنزيل منشور ومتحقق منه حاليًا.</p>`;
 
-  root.innerHTML=`<div class="route-tools"><button class="back-link" id="detailBack">← العودة إلى ${a.type==='apps'?'التطبيقات':'الألعاب'}</button><span class="crumb" data-home>الرئيسية</span></div><article class="detail-page active"><div class="detail-cover"><div><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${a.iconUrl?'<img src="'+esc(a.iconUrl)+'" alt="">':esc(a.icon)}</div><div><div class="tag">DABIVO STORE · ANDROID</div><h1>${esc(a.name)}</h1><small>${esc(a.category)} · ${esc(a.dev)}</small><div class="rating">لا توجد تقييمات بعد</div></div></div><p>${esc(a.desc)}</p><div class="detail-actions"><button class="primary" id="recordDownload" data-download="${esc(a.slug)}" data-file-id="${esc(a.fileId)}" data-file-name="${esc(a.fileName)}" data-version-id="${esc(a.versionId)}" ${hasSecureFile?"":"disabled"}>${downloadBtnLabel}</button><button class="back-link" id="detailFavorite" data-fav="${esc(a.slug)}">♡ إضافة للمفضلة</button><button class="back-link" id="shareDetail">مشاركة التفاصيل</button></div><div id="downloadStatusMsg" class="route-sub" style="margin-top:8px;color:#7ef5b8"></div></div><div class="cover-side"><div class="appicon" style="width:100px;height:100px;margin:auto">${a.iconUrl?'<img src="'+esc(a.iconUrl)+'" alt="">':esc(a.icon)}</div><strong>APK</strong><small>إصدار معتمد</small></div></div><div class="detail-stats"><div class="detail-stat"><small>الإصدار</small><b>${esc(a.version)}</b></div><div class="detail-stat"><small>الحجم</small><b>${esc(a.size)}</b></div><div class="detail-stat"><small>المطوّر</small><b>${esc(a.dev)}</b></div><div class="detail-stat"><small>النظام</small><b>Android</b></div></div><section class="detail-section"><h2>صور التطبيق أو اللعبة</h2><div class="detail-shots">${a.screenshots.map((url,i)=>'<img src="'+esc(url)+'" alt="صورة '+(i+1)+'" loading="lazy">').join('')}</div></section><section class="detail-section"><h2>حول ${esc(a.name)}</h2><div class="detail-description">${esc(a.desc)}</div></section>${disclaimerHtml}</article>`;
+  root.innerHTML=`<div class="route-tools"><button class="back-link" id="detailBack">← العودة إلى ${a.type==='apps'?'التطبيقات':'الألعاب'}</button><span class="crumb" data-home>الرئيسية</span></div><article class="detail-page active" data-app-id="${esc(a.appId)}"><div class="detail-cover"><div><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${a.iconUrl?'<img src="'+esc(a.iconUrl)+'" alt="">':esc(a.icon)}</div><div><div class="tag">DABIVO STORE · ANDROID</div><h1>${esc(a.name)}</h1><small>${esc(a.category)} · ${a.developerId?`<button type="button" class="developer-link" data-developer-profile="${esc(a.developerId)}">${esc(a.dev)}</button>`:esc(a.dev)}</small><div class="rating">لا توجد تقييمات بعد</div></div></div><p>${esc(a.desc)}</p><div class="detail-actions"><button class="primary" id="recordDownload" data-download="${esc(a.slug)}" data-file-id="${esc(a.fileId)}" data-file-name="${esc(a.fileName)}" data-version-id="${esc(a.versionId)}" ${hasSecureFile?"":"disabled"}>${downloadBtnLabel}</button><button class="back-link" id="detailFavorite" data-fav="${esc(a.slug)}">♡ إضافة للمفضلة</button><button class="back-link" id="shareDetail">مشاركة التفاصيل</button></div><div id="downloadStatusMsg" class="route-sub" style="margin-top:8px;color:#7ef5b8"></div></div><div class="cover-side"><div class="appicon" style="width:100px;height:100px;margin:auto">${a.iconUrl?'<img src="'+esc(a.iconUrl)+'" alt="">':esc(a.icon)}</div><strong>APK</strong><small>إصدار معتمد</small></div></div><div class="detail-stats"><div class="detail-stat"><small>الإصدار</small><b>${esc(a.version)}</b></div><div class="detail-stat"><small>الحجم</small><b>${esc(a.size)}</b></div><div class="detail-stat"><small>المطوّر</small><b>${a.developerId?`<button type="button" class="developer-link" data-developer-profile="${esc(a.developerId)}">${esc(a.dev)}</button>`:esc(a.dev)}</b></div><div class="detail-stat"><small>النظام</small><b>Android</b></div></div><section class="detail-section"><h2>صور التطبيق أو اللعبة</h2><div class="detail-shots">${a.screenshots.map((url,i)=>'<img src="'+esc(url)+'" alt="صورة '+(i+1)+'" loading="lazy">').join('')}</div></section><section class="detail-section"><h2>حول ${esc(a.name)}</h2><div class="detail-description">${esc(a.desc)}</div></section><section class="detail-section" id="publicReviews" data-review-app="${esc(a.appId)}"><h2>التقييمات والتعليقات</h2><div id="reviewSummary" class="route-sub">جارٍ تحميل التقييمات...</div><div id="publicReviewList"></div><div class="review-box" style="margin-top:15px"><b>أضف تقييمك وتعليقك</b><p class="route-sub">يمكنك تعديل تقييمك وتعليقك لاحقًا.</p><div class="rating-picker" id="publicRatingPicker">${[1,2,3,4,5].map(n=>`<button type="button" class="selected" data-review-star="${n}" aria-label="${n} نجوم">★</button>`).join('')}</div><textarea id="publicReviewText" maxlength="1000" placeholder="اكتب رأيك في التطبيق (حتى 1000 حرف)..."></textarea><div id="publicReviewFeedback" class="route-sub" style="margin-bottom:8px"></div><button type="button" class="primary" id="publicReviewSubmit" data-review-submit="${esc(a.appId)}">إرسال التقييم</button></div></section>${disclaimerHtml}</article>`;
   root.querySelector('#detailBack').onclick=()=>listing(a.type);
   root.querySelector('[data-home]').onclick=showHome;
   root.querySelector('#shareDetail').onclick=()=>{
@@ -1071,8 +1078,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const game=app.app_type==='game',icon=game?'🎮':'📦',category=app.category||(game?'لعبة':'تطبيق');
     const card=document.createElement('article');card.className='app';
     card.dataset.remoteApp='1';card.dataset.appId=app.id;card.dataset.type=game?'games':'apps';card.dataset.cat=game?'action':'tools';
-    card.dataset.name='supabase-'+app.id;card.dataset.version=v.version_name||v.version||'1.0.0';card.dataset.developer='DABIVO Developer';
-    card.dataset.downloads='0';card.dataset.versionId=v.id;card.dataset.fileName=v.file_name||((app.name||'app')+'.apk');card.dataset.iconUrl=app.icon_url;card.dataset.screenshots=JSON.stringify(app.screenshots);
+    card.dataset.name='supabase-'+app.id;card.dataset.version=v.version_name||v.version||'1.0.0';card.dataset.developer='DABIVO Developer';card.dataset.developerId=app.developer_id;
+    card.dataset.downloads='0';card.dataset.appId=app.id;card.dataset.versionId=v.id;card.dataset.fileName=v.file_name||((app.name||'app')+'.apk');card.dataset.iconUrl=app.icon_url;card.dataset.screenshots=JSON.stringify(app.screenshots);
     card.dataset.added=(app.created_at||'').slice(0,10).replace(/-/g,'');
     card.innerHTML='<div class="apphead"><div class="appicon '+(game?'purple':'green')+'"><img src="'+esc(app.icon_url)+'" alt=""></div><div><h3>'+esc(app.name)+'</h3><small>'+esc(category)+' <span class="badge-published">معتمد</span></small><div class="rating">لا توجد تقييمات بعد</div></div></div><p class="desc">'+esc(app.description||'')+'</p><div class="bottom"><span class="size">'+(v.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—')+' · Android</span><button class="details" data-detail="supabase-'+esc(app.id)+'">التفاصيل</button></div>';
     host.prepend(card);
@@ -1083,6 +1090,85 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   }catch(err){console.error('DABIVO secure catalog:',err);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
+})();
+</script>
+
+
+<!-- Public developer profiles and persistent app reviews -->
+<script>
+(()=>{
+ const sb=()=>window.DABIVO_SUPABASE, root=document.getElementById('routePage'), main=document.querySelector('main.wrap');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let chosen=5, loadingReviews=false;
+ const showPage=()=>{[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display='none'});root.classList.add('active')};
+ async function openDeveloper(id){
+  if(!id||!sb())return;
+  showPage();root.innerHTML='<div class="route-tools"><span class="crumb">المطوّر</span><h1 class="route-title">جارٍ تحميل صفحة المطوّر...</h1></div>';
+  try{
+   const [profileResult,appsResult]=await Promise.all([
+    sb().rpc('get_public_developer_profile',{p_developer_id:id}),
+    sb().from('apps').select('id,name,app_type,category,description,icon_url,created_at,developer_id').eq('developer_id',id).eq('status','published').order('created_at',{ascending:false})
+   ]);
+   if(profileResult.error)throw profileResult.error;
+   if(appsResult.error)throw appsResult.error;
+   const profile=Array.isArray(profileResult.data)?profileResult.data[0]:profileResult.data;
+   if(!profile)throw new Error('صفحة المطوّر غير متاحة أو لا يملك تطبيقات منشورة.');
+   const apps=appsResult.data||[], ids=apps.map(a=>a.id);
+   let versions=[];
+   if(ids.length){
+    const vr=await sb().from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,created_at').in('app_id',ids).ilike('file_name','%.apk').eq('scan_status','clean').eq('signature_status','valid').order('created_at',{ascending:false});
+    if(vr.error)throw vr.error;versions=vr.data||[];
+   }
+   const newest=new Map();for(const v of versions)if(!newest.has(v.app_id))newest.set(v.app_id,v);
+   const visible=apps.filter(a=>newest.has(a.id));
+   root.innerHTML=`<div class="route-tools"><button class="back-link" id="developerPageBack">← العودة للمتجر</button><span class="crumb">صفحة المطوّر</span></div><section class="developer-profile-head"><div class="developer-avatar">👨‍💻</div><div><div class="tag">DABIVO DEVELOPER</div><h1 class="route-title">${esc(profile.developer_name)}</h1><p class="route-sub">${esc(profile.bio||'مطور تطبيقات على DABIVO')}</p><small class="size">${visible.length} تطبيق منشور</small></div></section><section class="detail-section"><h2>تطبيقات المطوّر</h2><div class="route-grid">${visible.map(a=>{const v=newest.get(a.id),game=a.app_type==='game';return `<article class="route-card"><div class="apphead"><div class="appicon ${game?'purple':'green'}">${a.icon_url?'<img src="'+esc(a.icon_url)+'" alt="">':(game?'🎮':'📦')}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category|| (game?'لعبة':'تطبيق'))}</small><div class="rating">معتمد وآمن</div></div></div><p>${esc(a.description||'')}</p><div class="meta"><span>${v.file_size?(v.file_size/1048576).toFixed(1)+' MB':'—'}</span><span>Android</span></div><div class="user-card-actions"><button class="details" data-detail="supabase-${esc(a.id)}">عرض التفاصيل والتنزيل</button></div></article>`}).join('')||'<div class="route-empty">لا توجد تطبيقات منشورة ومتاحة للتنزيل حاليًا.</div>'}</div></section>`;
+   document.getElementById('developerPageBack').onclick=()=>{root.classList.remove('active');[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display=''});window.scrollTo({top:0,behavior:'smooth'})};
+  }catch(err){root.innerHTML='<div class="route-tools"><button class="back-link" id="developerPageBack">← العودة</button><h1 class="route-title">تعذر فتح صفحة المطوّر</h1></div><div class="route-empty">'+esc(err.message||'حدث خطأ أثناء تحميل الصفحة')+'</div>';document.getElementById('developerPageBack').onclick=()=>{root.classList.remove('active');[...main.children].forEach(el=>{if(el.id==='routePage'||el.classList.contains('page-note'))return;el.style.display=''})}}
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ async function loadReviews(appId){
+  if(!appId||!sb()||loadingReviews)return;
+  loadingReviews=true;
+  try{
+   const {data,error}=await sb().rpc('get_public_app_reviews',{p_app_id:appId});
+   if(error)throw error;
+   const rows=Array.isArray(data)?data:[];
+   const avg=rows.length?rows.reduce((n,r)=>n+Number(r.rating||0),0)/rows.length:0;
+   const summary=document.getElementById('reviewSummary'),list=document.getElementById('publicReviewList');
+   if(!summary||!list||document.getElementById('publicReviews')?.dataset.reviewApp!==appId)return;
+   summary.innerHTML=rows.length?'⭐ '+avg.toFixed(1)+' من 5 · '+rows.length+' تقييم':'لا توجد تقييمات بعد. كن أول من يقيّم التطبيق.';
+   list.innerHTML=rows.map(r=>'<article class="public-review-card"><div class="public-review-top"><b>'+esc(r.reviewer_name||'مستخدم DABIVO')+'</b><span class="public-review-stars">'+('★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating)))+'</span></div>'+(r.comment?'<p class="public-review-comment">'+esc(r.comment)+'</p>':'<p class="route-sub">تقييم بدون تعليق</p>')+'<small class="public-review-date">'+(r.created_at?new Date(r.created_at).toLocaleDateString('ar-EG'):'')+'</small></article>').join('')||'<div class="route-empty">لا توجد تعليقات حتى الآن.</div>';
+   const rating=document.querySelector('.detail-cover .rating');if(rating)rating.textContent=rows.length?'⭐ '+avg.toFixed(1)+' ('+rows.length+' تقييم)':'لا توجد تقييمات بعد';
+  }catch(err){const summary=document.getElementById('reviewSummary');if(summary)summary.textContent='تعذر تحميل التقييمات: '+(err.message||'خطأ غير معروف')}
+  finally{loadingReviews=false}
+ }
+ window.DABIVO_PUBLIC_REVIEWS={load:loadReviews};
+ root.addEventListener('click',async e=>{
+  const dev=e.target.closest('[data-developer-profile]');
+  if(dev){e.preventDefault();openDeveloper(dev.dataset.developerProfile);return}
+  const star=e.target.closest('[data-review-star]');
+  if(star){chosen=Number(star.dataset.reviewStar);root.querySelectorAll('[data-review-star]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.reviewStar)<=chosen));return}
+  const submit=e.target.closest('[data-review-submit]');
+  if(submit){
+   e.preventDefault();const feedback=document.getElementById('publicReviewFeedback'),user=window.DABIVO_AUTH?.user;
+   if(!user){if(feedback)feedback.textContent='سجّل الدخول من زر «حسابي» أولًا حتى تتمكن من التقييم والتعليق.';return}
+   const comment=document.getElementById('publicReviewText')?.value||'';
+   submit.disabled=true;submit.textContent='جارٍ إرسال التقييم...';
+   try{
+    const {error}=await sb().rpc('submit_public_app_review',{p_app_id:submit.dataset.reviewSubmit,p_rating:chosen,p_comment:comment});
+    if(error)throw error;
+    if(feedback)feedback.textContent='تم حفظ تقييمك بنجاح. يمكنك تعديله بإرسال تقييم جديد.';
+    await loadReviews(submit.dataset.reviewSubmit);
+   }catch(err){if(feedback)feedback.textContent='تعذر حفظ التقييم: '+(err.message||'خطأ غير معروف')}
+   finally{submit.disabled=false;submit.textContent='إرسال التقييم'}
+  }
+ });
+ const observer=new MutationObserver(()=>{
+  const section=document.getElementById('publicReviews');
+  if(section?.dataset.reviewApp&&section.dataset.loaded!=='1'){section.dataset.loaded='1';chosen=5;loadReviews(section.dataset.reviewApp)}
+ });
+ observer.observe(root,{childList:true,subtree:true});
+ window.addEventListener('dabivo-auth-change',()=>{const f=document.getElementById('publicReviewFeedback');if(f&&!window.DABIVO_AUTH?.user)f.textContent='سجّل الدخول من زر «حسابي» حتى تتمكن من إضافة تقييم.'});
 })();
 </script>
 
