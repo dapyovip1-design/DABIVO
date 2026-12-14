@@ -33,28 +33,37 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Apply DABIVO launcher icon
+      - name: Apply exact DABIVO logo as Android launcher icon
         run: |
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          rsvg-convert -w 48 -h 48 dabivo-logo.svg -o android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          rsvg-convert -w 72 -h 72 dabivo-logo.svg -o android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          rsvg-convert -w 96 -h 96 dabivo-logo.svg -o android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          rsvg-convert -w 144 -h 144 dabivo-logo.svg -o android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          rsvg-convert -w 192 -h 192 dabivo-logo.svg -o android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png; done
           cat > android/app/src/main/res/drawable/ic_launcher_foreground.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M25,19 L47,19 C70,19 85,33 85,54 C85,75 70,89 47,89 L25,89 Z M43,36 L43,72 L48,72 C60,72 68,66 68,54 C68,42 60,36 48,36 Z"/>
+              android:viewportWidth="512" android:viewportHeight="512">
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M170,126h89c102,0 158,55 158,130S361,386 259,386h-89V126zm82,70v120h10c44,0 68,-20 68,-60s-24,-60 -68,-60h-10z"/>
           </vector>
           EOF
-          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
-          <resources>
-              <color name="ic_launcher_background">#1761EB</color>
-          </resources>
+          cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#46D3FF" android:endColor="#1761EB" android:angle="135"/>
+          </shape>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background"/>
+              <background android:drawable="@drawable/ic_launcher_background"/>
               <foreground android:drawable="@drawable/ic_launcher_foreground"/>
           </adaptive-icon>
           EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Build installable APK
         run: |
           cd android
