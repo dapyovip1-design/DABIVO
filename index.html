@@ -724,12 +724,12 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   const currentId=user()?.id||null;
   if(remote.ownerId!==currentId){remote={ownerId:currentId,request:null,apps:[],versions:[],error:''};}
   const developerApproved=auth().profile?.role==='developer';
-  const names=[['dashboard','لوحة المطور']];
-  if(developerApproved)names.push(['edit-profile','تعديل صفحة المطور']);
-  else names.push(['apply','طلب الانضمام كمطور']);
-  names.push(['upload','رفع تطبيق أو لعبة'],['manage','إدارة التطبيقات والإصدارات'],['reviews','حالة المراجعة'],['feedback','التقييمات والتعليقات']);
-  if(isAdmin())names.push(['admin','لوحة الإدارة']);
-  if(tab==='admin'&&!isAdmin())tab='dashboard';
+  // Separate admin workspace from developer tools: admins review/manage via admin screens only.
+  const names=isAdmin()
+   ?[['admin','لوحة الإدارة']]
+   :[['dashboard','لوحة المطور'],...(developerApproved?[['edit-profile','تعديل صفحة المطور']]:[['apply','طلب الانضمام كمطور']]),['upload','رفع تطبيق أو لعبة'],['manage','إدارة التطبيقات والإصدارات'],['reviews','حالة المراجعة'],['feedback','التقييمات والتعليقات']];
+  if(isAdmin()&&tab!=='admin')tab='admin';
+  if(!isAdmin()&&tab==='admin')tab='dashboard';
   if(developerApproved&&tab==='apply')tab='edit-profile';
   if(!developerApproved&&tab==='edit-profile')tab='apply';
   let content='';
