@@ -480,7 +480,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   root.querySelectorAll('.warning').forEach(node=>node.remove());
   window.DABIVO_PUBLIC_REVIEWS?.load(a.appId);
   loadMyReportUpdates(a.appId);
-  root.querySelector('#detailBack').onclick=()=>listing(a.type);
+  const detailBack=root.querySelector('#detailBack');if(detailBack)detailBack.onclick=(e)=>{e.preventDefault();listing((a.type==='games'||a.type==='game')?'games':'apps');window.scrollTo({top:0,behavior:'smooth'});};
   root.querySelector('[data-home]').onclick=showHome;
   root.querySelector('#shareDetail').onclick=()=>{
    const t=`${a.name} - DABIVO`;
@@ -1356,8 +1356,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    e.preventDefault();if(window.DABIVO_AUTH?.profile?.role!=='admin')return alert('هذه الصلاحية للإدارة فقط.');
    const id=reportAction.dataset.reportId,newStatus=reportAction.dataset.reportStatus,note=root.querySelector('[data-report-note="'+CSS.escape(id)+'"]')?.value||'';
    reportAction.disabled=true;reportAction.textContent='جارٍ الحفظ...';
-   try{const {error}=await sb().rpc('admin_update_app_report',{p_report_id:id,p_status:newStatus,p_admin_note:note});if(error)throw error;await openPortal('admin')}
-   catch(err){alert('تعذر تحديث البلاغ: '+(err.message||JSON.stringify(err))+(err.code?'\nرمز الخطأ: '+err.code:''));reportAction.disabled=false;reportAction.textContent='إعادة المحاولة'}
+   try{const {data,error}=await sb().rpc('admin_update_app_report',{p_report_id:id,p_status:newStatus,p_admin_note:note});if(error)throw error;if(data!==true)throw new Error('لم تؤكد قاعدة البيانات حفظ التغيير.');await openPortal('admin')}
+   catch(err){console.error('DABIVO report update failed:',err);alert('تعذر تحديث البلاغ: '+(err.message||JSON.stringify(err))+(err.code?'\nرمز الخطأ: '+err.code:'')+(err.details?'\nالتفاصيل: '+err.details:''));reportAction.disabled=false;reportAction.textContent='إعادة المحاولة'}
    return;
   }
   const star=e.target.closest('[data-review-star]');
