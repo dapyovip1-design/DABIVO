@@ -481,23 +481,31 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   window.DABIVO_PUBLIC_REVIEWS?.load(a.appId);
   loadMyReportUpdates(a.appId);
   root.querySelector('[data-home]').onclick=showHome;
-  root.querySelector('#shareDetail').onclick=async()=>{
-   const shareUrl=new URL(window.location.href);
-   shareUrl.searchParams.set('app',a.slug);
-   const shareData={title:a.name+' - DABIVO',text:'شاهد تطبيق '+a.name+' على DABIVO وشاركه مع أصدقائك.',url:shareUrl.toString()};
-   try{
-    if(navigator.share){await navigator.share(shareData);}
-    else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl.toString());alert('تم نسخ رابط التطبيق. يمكنك إرساله لأصدقائك.');}
-    else{
-     const temp=document.createElement('textarea');temp.value=shareUrl.toString();document.body.appendChild(temp);temp.select();
-     const copied=document.execCommand('copy');temp.remove();
-     alert(copied?'تم نسخ رابط التطبيق. يمكنك إرساله لأصدقائك.':'تعذر نسخ الرابط؛ حاول مرة أخرى.');
-    }
-   }catch(err){if(err?.name!=='AbortError'){console.error('DABIVO share:',err);alert('تعذرت مشاركة الرابط. حاول مرة أخرى.');}}
-  };
+
  }
 
  document.addEventListener('click',e=>{
+  const shareButton=e.target.closest('#shareDetail');
+  if(shareButton){
+   e.preventDefault();e.stopImmediatePropagation();
+   const appCard=shareButton.closest('[data-app-id]');
+   const appName=appCard?.querySelector('.apphead h1')?.textContent?.trim()||document.querySelector('.detail-page h1')?.textContent?.trim()||'تطبيق على DABIVO';
+   const slug=new URL(window.location.href).searchParams.get('app')||document.querySelector('[data-detail-back]')?.dataset.detailBack||'';
+   const currentUrl=new URL(window.location.href);
+   if(!currentUrl.searchParams.get('app')){
+    const heading=appCard?.querySelector('h1')?.textContent?.trim();
+    const card=[...document.querySelectorAll('#cards .app')].find(c=>c.querySelector('h3')?.textContent?.trim()===appName);
+    if(card?.dataset.name)currentUrl.searchParams.set('app',card.dataset.name);
+   }
+   const shareUrl=currentUrl.toString();
+   const shareText='شاهد '+appName+' على DABIVO: '+shareUrl;
+   if(navigator.share){
+    navigator.share({title:appName+' - DABIVO',text:'شاهد التطبيق وشاركه مع أصدقائك.',url:shareUrl}).catch(err=>{if(err?.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');});
+   }else{
+    window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');
+   }
+   return;
+  }
   const back=e.target.closest('[data-detail-back]');if(back){e.preventDefault();e.stopImmediatePropagation();try{listing(back.dataset.detailBack==='games'?'games':'apps');}catch(err){console.error('DABIVO detail back navigation:',err);showHome();}window.scrollTo({top:0,behavior:'smooth'});return;}
   let nav=e.target.closest('[data-view]');if(nav){e.preventDefault();e.stopImmediatePropagation();let key=nav.dataset.view;if(key==='all')showHome();else listing(key);document.querySelector('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});return}
   let jump=e.target.closest('[data-jump]');if(jump){e.preventDefault();e.stopImmediatePropagation();listing(jump.dataset.jump);window.scrollTo({top:0,behavior:'smooth'});return}
