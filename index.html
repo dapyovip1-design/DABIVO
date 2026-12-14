@@ -1271,6 +1271,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const total=host.querySelectorAll('.app').length;
    const empty=document.getElementById('empty');if(empty)empty.style.display=total?'none':'block';
    const count=document.getElementById('resultCount');if(count)count.textContent=total+' عناصر';
+   window.dispatchEvent(new CustomEvent('dabivo-catalog-ready'));
   }catch(err){console.error('DABIVO secure catalog:',err);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSecureCatalog,{once:true});else loadSecureCatalog();
@@ -1434,7 +1435,12 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   }
  });
  const sharedAppSlug=new URLSearchParams(window.location.search).get('app');
- if(sharedAppSlug){detail(sharedAppSlug);}
+ if(sharedAppSlug){
+  detail(sharedAppSlug);
+  window.addEventListener('dabivo-catalog-ready',()=>{
+   if(document.getElementById('routePage')?.dataset.currentRoute!=='detail')detail(sharedAppSlug);
+  });
+ }
  const observer=new MutationObserver(()=>{
   const section=document.getElementById('publicReviews');
   if(section?.dataset.reviewApp&&section.dataset.loaded!=='1'){section.dataset.loaded='1';chosen=5;loadReviews(section.dataset.reviewApp)}
