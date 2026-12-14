@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "DABIVO | متجر التطبيقات والألعاب",
+  "short_name": "DABIVO",
+  "description": "اكتشف تطبيقات وألعاب Android في مكان واحد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "icons": [
+    {
+      "src": "./dabivo-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
