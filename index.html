@@ -791,11 +791,18 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    if(typed!=='حذف حساب المطور')return;
    busy=true;deleteDev.disabled=true;deleteDev.textContent='جارٍ حذف حساب المطور...';
    try{
-    const {error}=await sb().rpc('delete_developer_account');
-    if(error)throw error;
+    const {data:sessionData,error:sessionError}=await sb().auth.getSession();
+    if(sessionError||!sessionData?.session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
+    const response=await fetch('https://livqlruetqjoxpoyaios.supabase.co/functions/v1/delete-developer-account',{
+     method:'POST',
+     headers:{'Authorization':'Bearer '+sessionData.session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},
+     body:JSON.stringify({})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'تعذر حذف ملفات التطبيقات.');
     if(auth().profile){window.DABIVO_AUTH={...auth(),profile:{...auth().profile,role:'user'}}}
     await loadRemote();tab='dashboard';render();
-    alert('تم حذف حساب المطور وتطبيقاته وإصداراتها. حساب تسجيل الدخول العادي ما زال موجودًا.');
+    alert(result.message||'تم حذف ملفات التطبيقات وبيانات المطور. حساب تسجيل الدخول العادي ما زال موجودًا.');
     window.dispatchEvent(new Event('dabivo-auth-change'));
    }catch(err){alert('تعذر حذف حساب المطور: '+err.message);deleteDev.disabled=false;deleteDev.textContent='حذف حساب المطور'}
    finally{busy=false}
