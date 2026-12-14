@@ -449,26 +449,28 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  function getAllStoreItems(){
   const domCards=[...document.querySelectorAll('#cards .app')];
   return domCards.map(c=>{
-   const isPub = c.dataset.publishedDev === '1';
+   const q=selector=>c.querySelector(selector);
+   const txt=(selector,fallback='')=>q(selector)?.textContent?.trim()||fallback;
+   const isPub=c.dataset.publishedDev==='1'||c.dataset.remoteApp==='1';
    return {
     el:c,
-    name:c.querySelector('h3').textContent,
-    slug:c.dataset.name,
-    type:c.dataset.type,
-    cat:c.dataset.cat,
-    category:c.querySelector('.apphead small').textContent.replace('معتمد','').trim(),
-    desc:c.querySelector('.desc').textContent,
-    icon:c.querySelector('.appicon').textContent,
-    iconUrl:c.dataset.iconUrl||'',
+    name:txt('h3','تطبيق'),
+    slug:c.dataset.name||'',
+    type:c.dataset.type||'apps',
+    cat:c.dataset.cat||'tools',
+    category:txt('.apphead small','تطبيق').replace('معتمد','').trim(),
+    desc:txt('.desc',txt('p','')),
+    icon:txt('.appicon','📦'),
+    iconUrl:c.dataset.iconUrl||q('.appicon img')?.src||'',
     screenshots:(()=>{try{return JSON.parse(c.dataset.screenshots||'[]')}catch(e){return []}})(),
-    iconClass:c.querySelector('.appicon').className,
-    size:c.querySelector('.size').textContent.split('·')[0].trim(),
+    iconClass:q('.appicon')?.className||'appicon green',
+    size:txt('.size','—'),
     version:c.dataset.version||'1.0.0',
     appId:c.dataset.appId||'',
     developerId:c.dataset.developerId||'',
     dev:c.dataset.developer||'DABIVO Studio',
     downloads:+c.dataset.downloads||0,
-    rating:c.querySelector('.rating').textContent,
+    rating:txt('.rating',''),
     added:c.dataset.added||'20260101',
     isPublishedDevApp:isPub,
     fileId:c.dataset.fileId||'',
@@ -476,7 +478,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     versionId:c.dataset.versionId||'',
     isRemoteApp:c.dataset.remoteApp==='1'
    };
-  });
+  }).filter(item=>item.slug);
  }
 
  const cardHTML=a=>`<article class="route-card"><div class="apphead"><div class="appicon ${esc(a.iconClass.split(' ').slice(1).join(' '))}">${a.iconUrl?'<img src="'+esc(a.iconUrl)+'" alt="">':esc(a.icon)}</div><div><h3>${esc(a.name)}</h3><small>${esc(a.category)} ${a.isPublishedDevApp?'<span class="badge-published">معتمد</span>':''}</small><div class="rating" data-rating-app="${esc(a.appId)}"></div></div></div><p>${esc(a.desc)}</p><div class="meta"><span>${esc(a.size)}</span><span>Android</span></div><div class="user-card-actions"><button class="details" data-detail="${esc(a.slug)}">عرض التفاصيل</button><button class="fav-btn" data-fav="${esc(a.slug)}" aria-label="إضافة للمفضلة">♡</button></div></article>`;
@@ -1268,6 +1270,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     host.prepend(card);
    }
    window.DABIVO_PUBLIC_REVIEWS?.refreshCards();
+    window.DABIVO_CATALOG_READY=true;
     const total=host.querySelectorAll('.app').length;
    const empty=document.getElementById('empty');if(empty)empty.style.display=total?'none':'block';
    const count=document.getElementById('resultCount');if(count)count.textContent=total+' عناصر';
