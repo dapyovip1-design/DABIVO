@@ -289,6 +289,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 <button id="developerPortalBtn">بوابة المطورين</button>
 <button id="adminPortalBtn" style="display:none">🛡️ لوحة الإدارة</button>
 <button type="button" data-about data-ar="ℹ️ نبذة عنا" data-en="ℹ️ About Us">ℹ️ نبذة عنا</button>
+<button type="button" data-support data-ar="🛟 الدعم" data-en="🛟 Support">🛟 الدعم</button>
 </nav><button class="lang" id="lang">EN</button><button class="account-trigger" id="accountTrigger">👤 حسابي</button><button class="menu" id="menu">☰</button>
 </div></header>
 <div class="install-overlay" id="dabivoInstallModal" role="dialog" aria-modal="true" aria-labelledby="dabivoInstallTitle">
@@ -579,6 +580,27 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
      <h3>للمستخدمين</h3><p>يمكنك تصفح التطبيقات والألعاب المتاحة، والاطلاع على تفاصيلها، وتنزيل الإصدارات المعتمدة، والاستفادة من التقييمات والتعليقات والمفضلة وسجل التنزيلات.</p>
      <h3>للمطورين</h3><p>يمكنك التقدم للحصول على حساب مطور، وإرسال تطبيقاتك أو ألعابك للمراجعة، ثم نشر الإصدارات التي تتم الموافقة عليها ليتمكن المستخدمون من اكتشافها.</p>
      <h3>رؤيتنا</h3><p>نسعى إلى بناء وجهة منظمة وسهلة لاكتشاف التجارب الرقمية، مع دعم المطورين وإبراز إبداعاتهم.</p>
+    </div>`;
+   document.querySelector('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  const support=e.target.closest('[data-support]');
+  if(support){
+   e.preventDefault();e.stopImmediatePropagation();showRoute('support');
+   const english=document.documentElement.lang==='en';
+   root.innerHTML=english?`
+    <div class="route-tools"><div><div class="crumb" data-home>← Back to home</div><h1 class="route-title">Support</h1><p class="route-sub">We're here to help.</p></div></div>
+    <div class="route-card" style="padding:24px;line-height:2;text-align:center">
+     <div style="font-size:48px;margin-bottom:10px">🛟</div>
+     <h2 style="margin:0 0 12px">Contact the developer</h2>
+     <p>You can talk to the developer through Instagram and let them know about any problem you face.</p>
+     <a href="https://www.instagram.com/dowep_1?knvt=Y3JlZTl5MDgxZ3I4" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:12px 22px;border-radius:12px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:white;text-decoration:none;font-weight:800"><span style="font-size:22px">📷</span> Instagram</a>
+    </div>`:`
+    <div class="route-tools"><div><div class="crumb" data-home>← العودة للرئيسية</div><h1 class="route-title">الدعم</h1><p class="route-sub">نحن هنا لمساعدتك.</p></div></div>
+    <div class="route-card" style="padding:24px;line-height:2;text-align:center">
+     <div style="font-size:48px;margin-bottom:10px">🛟</div>
+     <h2 style="margin:0 0 12px">تواصل مع المطور</h2>
+     <p>يمكنك التحدث مع المطور عبر إنستغرام وإبلاغه بأي مشكلة تواجهك.</p>
+     <a href="https://www.instagram.com/dowep_1?knvt=Y3JlZTl5MDgxZ3I4" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:12px 22px;border-radius:12px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:white;text-decoration:none;font-weight:800"><span style="font-size:22px">📷</span> إنستغرام</a>
     </div>`;
    document.querySelector('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});return;
   }
