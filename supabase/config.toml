@@ -1,2 +1,5 @@
 [functions.delete-developer-account]
 verify_jwt = true
+
+[functions.manage-developer-app]
+verify_jwt = true
