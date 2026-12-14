@@ -1,0 +1,49 @@
+name: Build DABIVO Android APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - '.github/workflows/build-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+      - name: Install Capacitor
+        run: npm install
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Build installable APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: DABIVO Android APK
+          body: Automated Android APK build for DABIVO. This is a debug-signed installable APK.
+          make_latest: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
