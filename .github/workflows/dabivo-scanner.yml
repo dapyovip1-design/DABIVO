@@ -9,7 +9,8 @@ on:
       - ".github/workflows/dabivo-scanner.yml"
       - "scanner/**"
   schedule:
-    - cron: "*/5 * * * *"
+    # Avoid the busiest minute (minute 0) when GitHub may delay scheduled workflows.
+    - cron: "3-58/5 * * * *"
 
 permissions:
   contents: read
