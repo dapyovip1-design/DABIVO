@@ -1395,7 +1395,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
      if(progressFill)progressFill.style.width='100%';if(progressPercent)progressPercent.textContent='100%';
      if(progressLabel)progressLabel.textContent='اكتمل رفع الملف بنجاح';
      if(progressNote)progressNote.textContent='تم حفظ الملف على Google Drive وإنشاء سجل الإصدار.'+scanTriggerMessage;
-     await loadRemote();tab='manage';render();
+     await loadRemote();tab='reviews';render();window.scrollTo({top:0,behavior:'smooth'});
     }catch(err){
      if(progressLabel)progressLabel.textContent='توقف الرفع ويمكن استكماله';
      if(progressNote)progressNote.textContent='لم يكتمل الرفع: '+err.message+' — احتفظ بنفس ملف APK ثم أعد اختياره واضغط استكمال الرفع.';
