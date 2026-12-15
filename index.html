@@ -429,6 +429,23 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+ // Normalize developer-entered categories to the store's fixed category keys.
+ window.DABIVO_NORMALIZE_CATEGORY=function(value,fallback='tools'){
+  const raw=String(value||'').trim().toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[ـ\s_-]+/g,'');
+  const aliases={
+   social:['social','اجتماعي','تواصل','شبكاتاجتماعية'],
+   tools:['tools','tool','أدوات','ادوات','أداة','اداة','انتاجية','إنتاجية'],
+   entertainment:['entertainment','entertain','ترفيه','ترفيهية','وسائط','ميديا','فيديو','موسيقى'],
+   action:['action','أكشن','اكشن','حركة'],
+   puzzle:['puzzle','ألغاز','الغاز','ذكاء','احجيات','أحجيات'],
+   sports:['sports','sport','رياضة','رياضي']
+  };
+  for(const [key,values] of Object.entries(aliases)){
+   if(values.some(v=>String(v).toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[ـ\s_-]+/g,'')===raw))return key;
+  }
+  return fallback;
+ };
+
  function syncPublishedCardsToHome(){ homeFilter(); }
 
  function homeFilter(){
@@ -720,7 +737,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    const slug='supabase-'+app.id;
    const existing=getAllStoreItems().find(x=>x.appId===app.id);
    const item=existing||{
-    name:app.name,slug,type:game?'games':'apps',cat:game?'action':'tools',
+    name:app.name,slug,type:game?'games':'apps',cat:window.DABIVO_NORMALIZE_CATEGORY(app.category,game?'action':'tools'),
     category:app.category||(game?'لعبة':'تطبيق'),desc:app.description||'',
     icon:game?'🎮':'📦',iconUrl:app.icon_url||'',
     screenshots:Array.isArray(app.screenshots)?app.screenshots:[],
@@ -735,6 +752,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    // Always use the database description; store cards intentionally no longer contain it.
    item.desc=app.description||'';
    item.category=app.category||(game?'لعبة':'تطبيق');
+   item.cat=window.DABIVO_NORMALIZE_CATEGORY(app.category,game?'action':'tools');
    item.name=app.name||item.name;
    item.iconUrl=app.icon_url||item.iconUrl||'';
    item.screenshots=Array.isArray(app.screenshots)?app.screenshots:item.screenshots||[];
@@ -1532,7 +1550,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const safeVersion=newestSafe.get(app.id)||null;
     const game=app.app_type==='game',category=app.category||(game?'لعبة':'تطبيق');
     const card=document.createElement('article');card.className='app';
-    card.dataset.remoteApp='1';card.dataset.appId=app.id;card.dataset.type=game?'games':'apps';card.dataset.cat=game?'action':'tools';
+    card.dataset.remoteApp='1';card.dataset.appId=app.id;card.dataset.type=game?'games':'apps';card.dataset.cat=window.DABIVO_NORMALIZE_CATEGORY(category,game?'action':'tools');
     card.dataset.name='supabase-'+app.id;card.dataset.version=v?(v.version_name||v.version||'1.0.0'):'—';card.dataset.developer='DABIVO Developer';card.dataset.developerId=app.developer_id;
     card.dataset.downloads='0';card.dataset.versionId=safeVersion?.id||'';card.dataset.fileName=safeVersion?.file_name||'';card.dataset.iconUrl=app.icon_url||'';card.dataset.screenshots=JSON.stringify(Array.isArray(app.screenshots)?app.screenshots:[]);
     card.dataset.added=(app.created_at||'').slice(0,10).replace(/-/g,'');
