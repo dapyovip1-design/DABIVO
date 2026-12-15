@@ -446,7 +446,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  $('search')?.addEventListener('click',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
  $('sort')?.addEventListener('change',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
  $('reset')?.addEventListener('click',()=>{if(!document.getElementById('routePage').classList.contains('active')){$('query').value='';$('sort').value='featured';homeFilter()}});
- $('lang')?.addEventListener('click',()=>window.DABIVO_SET_LANGUAGE?.(lang==='ar'?'en':'ar'));
+ $('lang')?.addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';window.DABIVO_SET_LANGUAGE?.(lang);$('query')?.dispatchEvent(new Event('input'));});
 
  window.addEventListener('dabivo-store-updated', syncPublishedCardsToHome);
  syncPublishedCardsToHome();
@@ -1850,6 +1850,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    record.addedNodes?.forEach(node=>{
     if(node.nodeType===3){const v=translateText(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v}
     else if(node.nodeType===1&&!node.closest('script,style')){
+     if(node.matches?.('[data-ar][data-en]'))node.innerHTML=node.dataset[current]??node.innerHTML;
+     node.querySelectorAll?.('[data-ar][data-en]').forEach(el=>{el.innerHTML=el.dataset[current]??el.innerHTML});
      node.querySelectorAll?.('*').forEach(el=>{
       if(el.children.length===0&&!el.hasAttribute('data-ar')&&el.firstChild?.nodeType===3){const v=translateText(el.textContent);if(v!==el.textContent)el.textContent=v}
       for(const a of ['placeholder','title','aria-label'])if(el.hasAttribute(a)){const v=el.getAttribute(a);if(translations[v])el.setAttribute(a,translations[v]);else if(attrMap[v])el.setAttribute(a,attrMap[v])}
