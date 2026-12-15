@@ -525,7 +525,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  function listing(key,cat='all'){
   showRoute(key);let a=getAllStoreItems();let title='',sub='';
   if(key==='apps'){a=a.filter(x=>x.type==='apps');title='التطبيقات';sub='اكتشف الأدوات والتواصل والترفيه في مكان واحد.'}
-  else if(key==='games'){a=a.filter(x=>x.type==='games');title='الألعاب';sub='اختر مغامرتك التالية من ألعاب الأكشن والألغاز والرياضة.'}
+  else if(key==='games'){a=a.filter(x=>x.type==='games');title='الألعاب';sub=document.documentElement.lang==='en'?'Choose your next adventure from action, puzzle and sports games.':'اختر مغامرتك التالية من ألعاب الأكشن والألغاز والرياضة.'}
   else if(key==='top'){a.sort((x,y)=>y.downloads-x.downloads);title='الأكثر تحميلًا';sub='قائمة مرتبة حسب عدد مرات التنزيل.'}
   else if(key==='new'){a.sort((x,y)=>y.added.localeCompare(x.added));title='أحدث الإضافات';sub='أحدث التطبيقات والألعاب المضافة إلى المتجر.'}
   else if(key==='category'){if(cat!=='all')a=a.filter(x=>x.cat===cat);title=names[cat]||'القسم';sub='تصفح العناصر داخل هذا القسم.'}
