@@ -385,6 +385,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   window.DABIVO_SUPABASE=client;
   window.DABIVO_AUTH={user:null,profile:null,ready:false};
   let authRevision=0;
+  let scannerTriggerAttemptedFor=null;
   async function applySession(session){
     const revision=++authRevision;
     const user=session?.user||null;
@@ -398,6 +399,18 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     if(revision!==authRevision)return;
     window.DABIVO_AUTH={user,profile,ready:true};
     window.dispatchEvent(new CustomEvent('dabivo-auth-change',{detail:window.DABIVO_AUTH}));
+    // If this account has a queued APK scan, ask the server to start the scanner.
+    // Run once per account per page load to avoid duplicate GitHub workflow dispatches.
+    if(user && scannerTriggerAttemptedFor!==user.id){
+      scannerTriggerAttemptedFor=user.id;
+      client.functions.invoke('trigger-dabivo-scan',{body:{}})
+        .then(({data,error})=>{
+          if(error) console.warn('Automatic queued scan trigger failed:',error);
+          else if(data?.triggered) console.info('DABIVO scanner workflow triggered for queued job:',data.job_id);
+          else console.info('No queued DABIVO scan to trigger for this account.');
+        })
+        .catch(error=>console.warn('Automatic queued scan trigger failed:',error));
+    }
   }
   client.auth.onAuthStateChange((_event,session)=>{applySession(session).catch(console.error)});
   client.auth.getSession().then(({data,error})=>{
