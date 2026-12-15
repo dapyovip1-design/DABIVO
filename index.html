@@ -1377,10 +1377,11 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
      if(progressNote)progressNote.textContent='اكتمل إرسال كل الأجزاء. يجري الآن إنشاء سجل الإصدار بعد تأكيد حفظ الملف.';
      const finished=await callJson({action:'finish',session_id:saved.sessionId});
      if(finished.success!==true)throw new Error(finished.error||finished.message||'لم يؤكد الخادم اكتمال حفظ ملف APK.');
+     let scanTriggerMessage='';try{const trigger=await sb().functions.invoke('trigger-dabivo-scan',{body:{version_id:finished.version_id||finished.versionId||null}});if(trigger.error)throw trigger.error;scanTriggerMessage=trigger.data?.triggered?' تم تشغيل الفحص تلقائيًا.': ' تم تسجيل الرفع، وسيتم التقاط الفحص في التشغيل الدوري.'}catch(triggerError){console.error('Automatic scanner trigger failed:',triggerError);scanTriggerMessage=' تعذر بدء الفحص الفوري؛ سيحاول التشغيل الدوري التقاطه.'}
      localStorage.removeItem(resumeKey);saved=null;
      if(progressFill)progressFill.style.width='100%';if(progressPercent)progressPercent.textContent='100%';
      if(progressLabel)progressLabel.textContent='اكتمل رفع الملف بنجاح';
-     if(progressNote)progressNote.textContent='تم حفظ الملف على Google Drive وإنشاء سجل الإصدار. سيظل الفحص والتوقيع قيد المراجعة.';
+     if(progressNote)progressNote.textContent='تم حفظ الملف على Google Drive وإنشاء سجل الإصدار.'+scanTriggerMessage;
      await loadRemote();tab='manage';render();
     }catch(err){
      if(progressLabel)progressLabel.textContent='توقف الرفع ويمكن استكماله';
