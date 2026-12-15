@@ -411,7 +411,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
- let lang='ar';
+ let lang=localStorage.getItem('dabivo-language')==='en'?'en':'ar';
  const cardsContainer=$('cards');
 
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -446,14 +446,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  $('search')?.addEventListener('click',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
  $('sort')?.addEventListener('change',()=>{if(!document.getElementById('routePage').classList.contains('active'))homeFilter()});
  $('reset')?.addEventListener('click',()=>{if(!document.getElementById('routePage').classList.contains('active')){$('query').value='';$('sort').value='featured';homeFilter()}});
- $('lang')?.addEventListener('click',()=>{
-  lang=lang==='ar'?'en':'ar';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'EN':'عربي';
-  document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.innerHTML=el.dataset[lang]);
-  if($('query'))$('query').placeholder=lang==='ar'?'ابحث عن تطبيق أو لعبة...':'Search apps or games...';
-  if($('search'))$('search').textContent=lang==='ar'?'بحث':'Search';
-  if($('reset'))$('reset').textContent=lang==='ar'?'عرض الكل':'Show all';
-  homeFilter();
- });
+ $('lang')?.addEventListener('click',()=>window.DABIVO_SET_LANGUAGE?.(lang==='ar'?'en':'ar'));
 
  window.addEventListener('dabivo-store-updated', syncPublishedCardsToHome);
  syncPublishedCardsToHome();
@@ -1723,5 +1716,161 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  }
 })();
 </script>
+<script>
+/* DABIVO bilingual interface: persistent language + dynamic screens */
+(()=>{
+ const translations={
+ "عربي":"Arabic","الرئيسية":"Home","التطبيقات":"Apps","الألعاب":"Games","أحدث الإضافات":"New releases",
+ "ℹ️ نبذة عنا":"ℹ️ About us","🛟 الدعم":"🛟 Support","🛡️ لوحة الإدارة":"🛡️ Admin",
+ "⬇️ تحميل DABIVO":"⬇️ Get DABIVO","بوابة المطورين":"Developer portal","👤 حسابي":"👤 My account",
+ "متجر DABIVO — تصفح التطبيقات والألعاب وحمّل الإصدارات المعتمدة.":"DABIVO Store — Browse apps and games and download verified releases.",
+ "تحميل DABIVO":"Get DABIVO","اختار جهازك لإضافة DABIVO إلى الشاشة الرئيسية كتطبيق سريع، بدون تنزيل APK.":"Choose your device to add DABIVO to your home screen as an app — no APK download required.",
+ "تحميل للأندرويد":"Install on Android","تثبيت للآيفون":"Install on iPhone","إغلاق":"Close",
+ "على الآيفون: افتح الموقع في Safari، واضغط زر المشاركة":"On iPhone: Open this website in Safari, tap the Share button",
+ "إضافة إلى الشاشة الرئيسية":"Add to Home Screen","إضافة":"Add","تثبيت":"Install",
+ "لإضافة DABIVO على Android: افتح قائمة Chrome (⋮) أعلى الشاشة، ثم اختر":"To add DABIVO on Android: Open the Chrome menu (⋮), then choose",
+ "تثبيت التطبيق":"Install app","سيظهر رمز DABIVO على شاشة هاتفك مثل أي تطبيق. لا تحتاج إلى ملف APK.":"The DABIVO icon will appear on your home screen like any other app. No APK is needed.",
+ "كل الأقسام":"All categories","الكل":"All","اجتماعي":"Social","أدوات":"Tools","ترفيه":"Entertainment","أكشن":"Action","ألغاز":"Puzzle","رياضة":"Sports",
+ "ابحث عن تطبيق أو لعبة...":"Search apps or games...","بحث":"Search","عرض الكل":"Show all",
+ "تطبيقات متنوعة":"Apps for everyone","اكتشف أدوات جديدة":"Discover useful tools","ألعاب مميزة":"Featured games","مغامرات لا تنتهي":"Endless adventures",
+ "تصفح سريع":"Fast browsing","اعثر على ما تريد":"Find what you need","مراجعة قبل النشر":"Reviewed before publishing","محتوى يخضع للمراجعة":"Content is reviewed",
+ "تصفح الأقسام":"Browse categories","اختار القسم المناسب ليك":"Choose a category","تصفح حسب النوع":"Browse by type","اختار القسم للوصول للمحتوى المناسب.":"Choose a section to find what you need.",
+ "ترتيب النتائج":"Sort results","الترتيب المقترح":"Recommended","الأعلى تقييمًا":"Top rated","الاسم":"Name","الأحدث":"Newest",
+ "تطبيقات وألعاب مقترحة":"Featured apps and games","اكتشف اختياراتنا لك":"Discover our picks for you","عناصر":"items",
+ "مفيش نتائج مطابقة للبحث حاليًا.":"No matching results found.","أسئلة شائعة":"Frequently asked questions","إجابات سريعة عن متجر DABIVO.":"Quick answers about the DABIVO store.",
+ "كيف يمكنني الربح من DABIVO؟":"How can I earn money with DABIVO?","كيف يتم نشر تطبيق جديد؟":"How is a new app published?",
+ "هل أحتاج إلى حساب للتنزيل؟":"Do I need an account to download?","التصفح متاح للجميع، ويتطلب تنزيل التطبيقات تسجيل الدخول إلى حسابك.":"Browsing is open to everyone. Sign in to download apps.",
+ "عندك تطبيق أو لعبة؟":"Have an app or a game?","انضم كمطوّر وارفع تطبيقك ليتم فحصه ونشره في المتجر.":"Join as a developer and submit your app for review and publishing.",
+ "سياسة الخصوصية":"Privacy Policy","جميع الحقوق محفوظة":"All rights reserved","اكتشف تطبيقاتك المفضلة في مكان واحد.":"Discover your favorite apps in one place.",
+ "عرض التفاصيل والتنزيل":"View details & download","إضافة للمفضلة":"Add to favorites","إزالة من المفضلة":"Remove from favorites","مشاركة":"Share",
+ "شاهد التطبيق وشاركه مع أصدقائك.":"View this app and share it with your friends.","تم نسخ رابط التطبيق. يمكنك إرساله لأصدقائك.":"App link copied. You can share it with your friends.",
+ "تعذرت مشاركة الرابط. حاول مرة أخرى.":"Could not share the link. Please try again.","الأكثر تحميلًا":"Most downloaded",
+ "قائمة مرتبة حسب عدد مرات التنزيل.":"Ranked by download count.","أحدث التطبيقات والألعاب المضافة إلى المتجر.":"The latest apps and games added to the store.",
+ "القسم":"Category","تصفح العناصر داخل هذا القسم.":"Browse items in this category.","ابحث داخل الصفحة...":"Search this page...",
+ "⬆ تحديث":"⬆ Update","⬇ تنزيل":"⬇ Download","⬇ التنزيل غير متاح":"⬇ Download unavailable",
+ "الإصدار":"Version","الحجم":"Size","المطوّر":"Developer","النظام":"Platform","صور التطبيق أو اللعبة":"App or game screenshots",
+ "حول":"About","التقييمات والتعليقات":"Ratings & reviews","أضف تقييمك وتعليقك":"Leave a rating and review",
+ "يمكنك تعديل تقييمك وتعليقك لاحقًا.":"You can edit your rating and review later.","إرسال التقييم":"Submit review","الإبلاغ عن التطبيق":"Report this app",
+ "اكتب رأيك في التطبيق (حتى 1000 حرف)...":"Write your review (up to 1,000 characters)...","جارٍ تحميل التقييمات...":"Loading reviews...",
+ "لا توجد تقييمات بعد. كن أول من يقيّم التطبيق.":"No reviews yet. Be the first to review this app.","تقييم بدون تعليق":"Rating without a comment",
+ "رد المطور":"Developer reply","صفحة المطوّر":"Developer page","المطوّر":"Developer","تطبيق منشور":"Published app",
+ "العودة للمتجر":"Back to store","العودة إلى":"Back to","الرئيسية":"Home","تعذر فتح صفحة المطوّر":"Could not open developer page",
+ "لا توجد تطبيقات منشورة ومتاحة للتنزيل حاليًا.":"No published apps are currently available for download.",
+ "إنشاء حساب جديد":"Create an account","تسجيل الدخول":"Sign in","6 أحرف على الأقل":"At least 6 characters",
+ "إنشاء الحساب":"Create account","دخول":"Sign in","لديك حساب؟ تسجيل الدخول":"Already have an account? Sign in",
+ "ليس لديك حساب؟ إنشاء حساب":"Don't have an account? Create one","الملف الشخصي":"Profile","المفضلة":"Favorites",
+ "سجل التنزيلات":"Download history","تقييماتي":"My reviews","مستخدم DABIVO":"DABIVO user","تطبيق Android":"Android app",
+ "انتهت جلسة الدخول. سجّل الدخول مرة أخرى.":"Your session has expired. Please sign in again.",
+ "جارٍ الحفظ...":"Saving...","حفظ التغييرات":"Save changes","حفظ التعديلات":"Save changes",
+ "تم حفظ الاسم في حسابك على Supabase.":"Your name has been saved to your account.",
+ "تعذر تسجيل الخروج: ":"Could not sign out: ","خدمة الحسابات غير متاحة.":"Account service is unavailable.",
+ "جارٍ تحميل البيانات...":"Loading data...","سجّل الدخول لمتابعة حالة بلاغاتك.":"Sign in to track your reports.",
+ "جارٍ تحميل تحديثات بلاغاتك...":"Loading your report updates...","لوحة الإدارة":"Admin dashboard","لوحة المطور":"Developer dashboard",
+ "تعديل صفحة المطور":"Edit developer page","طلب الانضمام كمطور":"Apply as a developer","رفع تطبيق أو لعبة":"Submit an app or game",
+ "إدارة التطبيقات والإصدارات":"Manage apps and versions","حالة المراجعة":"Review status","مثال: 1.1.0":"Example: 1.1.0",
+ "التطبيق":"App","الرد على التعليق":"Reply to review","اكتب ردك للمستخدم...":"Write a reply to the user...",
+ "إرسال الرد":"Send reply","مطور":"Developer","تطبيق محذوف أو غير متاح":"App deleted or unavailable","تطبيق غير متاح":"App unavailable",
+ "مستخدم":"User","لم يضف المستخدم تفاصيل.":"The user did not provide details.","اكتب ملحوظة داخلية عن الإجراء...":"Add an internal note about this action...",
+ "لوحة إدارة DABIVO":"DABIVO Admin Dashboard","إدارة المطورين ومراجعة التطبيقات":"Manage developers and review apps",
+ "منصة إدارة المطورين في DABIVO":"DABIVO Developer Management Portal","جارٍ الحذف...":"Deleting...",
+ "إعادة المحاولة":"Try again","حذف التطبيق":"Delete app","حذف حساب المطور":"Delete developer account",
+ "جارٍ حذف حساب المطور...":"Deleting developer account...","جارٍ إرسال الطلب...":"Submitting request...",
+ "تم إرسال طلبك إلى لوحة الإدارة بنجاح.":"Your request was successfully sent to the admin team.",
+ "سجّل الدخول أولًا.":"Please sign in first.","أكمل جميع البيانات المطلوبة.":"Please complete all required fields.",
+ "اختر ملف APK صحيحًا.":"Choose a valid APK file.","اختر صورة PNG أو JPG أو WebP.":"Choose a PNG, JPG, or WebP image.",
+ "اختر 4 أو 8 صور بالضبط.":"Select exactly 4 or 8 screenshots.","حجم الأيقونة يجب ألا يتجاوز 2MB.":"The app icon must not exceed 2 MB.",
+ "حجم الصورة يجب ألا يتجاوز 2MB.":"The image must not exceed 2 MB.","جارٍ رفع الإصدار...":"Uploading version...",
+ "جارٍ تجهيز التطبيق للرفع...":"Preparing app for upload...","جارٍ استكمال الرفع...":"Resuming upload...",
+ "جارٍ تجهيز الرفع...":"Preparing upload...","جارٍ استعادة جلسة الرفع...":"Restoring upload session...",
+ "تم رفع الإصدار الجديد. سيظل الإصدار المنشور الحالي متاحًا حتى اكتمال الفحص والتحقق من التوقيع.":"The new version was uploaded. The current published version remains available while security and signature checks run.",
+ "اكتمل رفع الملف بنجاح":"File uploaded successfully","تم حفظ الملف على Google Drive وإنشاء سجل الإصدار. سيظل الفحص والتوقيع قيد المراجعة.":"The file was saved to Google Drive and the version record was created. Security and signature checks are still pending.",
+ "قيد المراجعة":"Under review","قيد الفحص":"Scanning","تم اتخاذ إجراء":"Action taken","مرفوض":"Rejected","مقبول ومنشور":"Approved & published","مقبول":"Approved","غير محدد":"Not specified",
+ "معتمد":"Verified","لعبة":"Game","تطبيق":"App","لا يوجد إصدار منشور آمن لهذا العنصر.":"No safe published version is available for this item.",
+ "جارٍ التحقق وتجهيز رابط التنزيل...":"Verifying and preparing the download link...","خدمة المتجر غير متاحة.":"The store service is unavailable.",
+ "تعذر تنزيل الملف.":"Could not download the file.","تعذر إنشاء رابط التنزيل الآمن.":"Could not create a secure download link.",
+ "الملف الذي تم استلامه فارغ.":"The received file is empty.","✓ تم تجهيز التحديث":"✓ Update is ready","✓ تم تجهيز التنزيل":"✓ Download is ready",
+ "تم تنزيل الإصدار الأحدث. ثبّت الملف لتحديث التطبيق.":"The latest version has been downloaded. Install it to update the app.",
+ "تم التحقق من الإصدار وبدء التنزيل.":"The version was verified and the download has started.",
+ "تم إنشاء الحساب. افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.":"Account created. Check your email to confirm your address, then sign in.",
+ "اكتب بريدًا إلكترونيًا صحيحًا.":"Enter a valid email address.","كلمة المرور يجب أن تكون 6 أحرف على الأقل.":"Password must be at least 6 characters.",
+ "اكتب الاسم الظاهر أولًا.":"Enter your display name first.","جارٍ الاتصال...":"Connecting...",
+ "تعذر تسجيل الدخول باستخدام Google.":"Could not sign in with Google.","جارٍ فتح اختيار حساب Google...":"Opening Google account chooser...",
+ "تعذر الاتصال بخدمة الحسابات. حدّث الصفحة وحاول مرة أخرى.":"Could not connect to the account service. Refresh the page and try again.",
+ "تم حفظ تقييمك بنجاح. يمكنك تعديله بإرسال تقييم جديد.":"Your review was saved. You can update it by submitting another review.",
+ "سجّل الدخول أولًا لإرسال بلاغ.":"Sign in first to submit a report.","اختر سبب البلاغ.":"Choose a report reason.",
+ "تم استلام بلاغك بنجاح. ستراجعه إدارة DABIVO.":"Your report has been received. The DABIVO team will review it.",
+ "تعذر إرسال البلاغ: ":"Could not submit report: ","تعذر حفظ التقييم: ":"Could not save review: ",
+ "تم نشر تطبيق أو لعبة جديدة على DABIVO.":"🎉 A new app or game has been published on DABIVO.",
+ "لا توجد تطبيقات منشورة حاليًا.":"No apps have been published yet.","تعذر تحميل التطبيقات المنشورة من قاعدة البيانات: ":"Could not load published apps from the database: ",
+ "تعذر تحميل التقييمات والتنزيلات: ":"Could not load reviews and downloads: ","تعذر تحميل التقييمات: ":"Could not load reviews: ",
+ "تعذر تحميل تحديثات البلاغات: ":"Could not load report updates: ","تعذر فتح التطبيق: ":"Could not open app: ",
+ "تعذر التنزيل: ":"Download failed: ","تعذر حفظ الملف الشخصي: ":"Could not save profile: ",
+ "جارٍ تجهيز الملف للفحص...":"Preparing file for scanning...","تم طلب التنزيل":"Download requested",
+ "لا يمكن نشر التطبيق قبل فحص كل ملف APK والتأكد من صحة التوقيع.":"The app cannot be published until every APK passes scanning and signature verification.",
+ "يجب أن تكون مسجل الدخول ومقبولًا كمطور.":"You must be signed in and approved as a developer.",
+ "تم حفظ بيانات وصورة صفحة المطور بنجاح.":"Developer profile details and photo saved successfully.",
+ "جميع الحقوق محفوظة":"All rights reserved"
+ };
+ const attrMap={"ابحث عن تطبيق أو لعبة...":"Search apps or games...","بحث":"Search","ترتيب النتائج":"Sort results","اكتب رأيك في التطبيق (حتى 1000 حرف)...":"Write your review (up to 1,000 characters)...","اكتب ردك للمستخدم...":"Write a reply to the user..."};
+ let current='ar',observer=null;
+ const translateText=(value)=>{
+  const trimmed=value.trim();
+  if(translations[trimmed])return value.replace(trimmed,translations[trimmed]);
+  let result=value;
+  for(const [ar,en] of Object.entries(translations)){
+   if(ar.length>5&&result.includes(ar))result=result.split(ar).join(en);
+  }
+  return result;
+ };
+ function apply(lang){
+  current=lang==='en'?'en':'ar';
+  try{localStorage.setItem('dabivo-language',current)}catch(e){}
+  const html=document.documentElement;html.lang=current;html.dir=current==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-ar][data-en]').forEach(el=>{el.innerHTML=el.dataset[current]??el.innerHTML});
+  const langBtn=document.getElementById('lang');if(langBtn)langBtn.textContent=current==='ar'?'EN':'عربي';
+  const q=document.getElementById('query');if(q)q.placeholder=current==='ar'?'ابحث عن تطبيق أو لعبة...':'Search apps or games...';
+  const search=document.getElementById('search');if(search)search.textContent=current==='ar'?'بحث':'Search';
+  const reset=document.getElementById('reset');if(reset)reset.textContent=current==='ar'?'عرض الكل':'Show all';
+  if(current==='en'){
+   document.querySelectorAll('body *').forEach(el=>{
+    if(el.children.length===0&&!['SCRIPT','STYLE','TEXTAREA'].includes(el.tagName)&&!el.hasAttribute('data-ar')){const t=el.firstChild;if(t&&t.nodeType===3)t.nodeValue=translateText(t.nodeValue)}
+    for(const a of ['placeholder','title','aria-label'])if(el.hasAttribute(a)){const v=el.getAttribute(a);if(translations[v])el.setAttribute(a,translations[v]);else if(attrMap[v])el.setAttribute(a,attrMap[v])}
+   });
+  }
+  document.querySelectorAll('option').forEach(o=>{if(current==='en'&&translations[o.textContent.trim()])o.textContent=translations[o.textContent.trim()]});
+  window.dispatchEvent(new CustomEvent('dabivo-language-change',{detail:{language:current}}));
+ }
+ window.DABIVO_SET_LANGUAGE=apply;
+ const saved=(()=>{try{return localStorage.getItem('dabivo-language')}catch(e){return null}})();
+ apply(saved==='en'?'en':'ar');
+ observer=new MutationObserver(records=>{
+  if(current!=='en')return;
+  for(const record of records){
+   if(record.type==='characterData'){const n=record.target;if(n.parentElement&&!n.parentElement.closest('script,style,textarea,[data-ar]')){const v=translateText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+   record.addedNodes?.forEach(node=>{
+    if(node.nodeType===3){const v=translateText(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v}
+    else if(node.nodeType===1&&!node.closest('script,style')){
+     node.querySelectorAll?.('*').forEach(el=>{
+      if(el.children.length===0&&!el.hasAttribute('data-ar')&&el.firstChild?.nodeType===3){const v=translateText(el.textContent);if(v!==el.textContent)el.textContent=v}
+      for(const a of ['placeholder','title','aria-label'])if(el.hasAttribute(a)){const v=el.getAttribute(a);if(translations[v])el.setAttribute(a,translations[v]);else if(attrMap[v])el.setAttribute(a,attrMap[v])}
+     });
+     if(node.children.length===0&&!node.hasAttribute('data-ar')&&node.firstChild?.nodeType===3){const v=translateText(node.textContent);if(v!==node.textContent)node.textContent=v}
+    }
+   });
+  }
+ });
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+</script>
+<style>
+html[dir="ltr"] body{font-family:Arial,"Inter",sans-serif}
+html[dir="ltr"] .bar{direction:ltr}
+html[dir="ltr"] nav{direction:ltr}
+html[dir="ltr"] .hero-content,html[dir="ltr"] .section,html[dir="ltr"] .faq,html[dir="ltr"] .detail-description{text-align:left}
+html[dir="ltr"] .quick article,html[dir="ltr"] .apphead,html[dir="ltr"] .profile-head,html[dir="ltr"] .developer-profile-head{direction:ltr}
+html[dir="ltr"] .dev-side button{text-align:left}
+html[dir="ltr"] .account-field label{text-align:left}
+@media(max-width:680px){html[dir="ltr"] nav{left:10px;right:10px}html[dir="ltr"] nav button{text-align:left}html[dir="ltr"] .lang{margin-left:auto;margin-right:0}}
+</style>
 </body>
 </html>
