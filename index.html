@@ -556,6 +556,23 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    return window.DABIVO_OPEN_SHARED_APP(slug.slice('supabase-'.length));
   }
   if(!a){console.warn('DABIVO: app not found for slug',slug);return;}
+  // Store cards no longer carry descriptions. Fetch the canonical app row
+  // whenever a Supabase-backed app is opened from any route.
+  if(a.appId&&window.DABIVO_SUPABASE){
+   try{
+    const {data:dbApp,error:dbError}=await window.DABIVO_SUPABASE
+     .from('apps').select('description,category,name,icon_url,screenshots')
+     .eq('id',a.appId).maybeSingle();
+    if(dbError)throw dbError;
+    if(dbApp){
+     a.desc=dbApp.description||'';
+     a.category=dbApp.category||a.category;
+     a.name=dbApp.name||a.name;
+     a.iconUrl=dbApp.icon_url||a.iconUrl||'';
+     if(Array.isArray(dbApp.screenshots))a.screenshots=dbApp.screenshots;
+    }
+   }catch(err){console.warn('DABIVO app description:',err)}
+  }
   if(a.developerId&&window.DABIVO_SUPABASE){
    try{const {data,error}=await window.DABIVO_SUPABASE.rpc('get_public_developer_profile',{p_developer_id:a.developerId});if(!error){const p=Array.isArray(data)?data[0]:data;if(p?.developer_name)a.dev=p.developer_name;a.developerBio=p?.bio||'';}}catch(err){console.warn('Developer profile:',err)}
   }
