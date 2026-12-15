@@ -1811,52 +1811,188 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  "تم حفظ بيانات وصورة صفحة المطور بنجاح.":"Developer profile details and photo saved successfully.",
  "جميع الحقوق محفوظة":"All rights reserved"
  };
+ Object.assign(translations,{
+ "عربي":"Arabic","بوابة المطورين":"Developer Portal","بوابة مطوري DABIVO":"DABIVO Developer Portal",
+ "مرحبًا بك في بوابة مطوري DABIVO":"Welcome to the DABIVO Developer Portal","الطلبات والتطبيقات متصلة الآن بقاعدة بيانات Supabase.":"Your requests and apps are now connected to the Supabase database.",
+ "تطبيقاتك":"Your apps","الإصدارات":"Versions","حالة طلب المطور":"Developer application status","تقديم طلب الانضمام كمطور":"Apply to become a developer",
+ "اسم المطور أو الاستوديو":"Developer or studio name","البريد الإلكتروني للتواصل":"Contact email","نبذة عنك وعن خبرتك":"About you and your experience",
+ "إرسال طلب الانضمام":"Submit application","حالة طلبك:":"Application status:","تعديل صفحة المطور":"Edit developer profile",
+ "حدّث البيانات التي تظهر في صفحة المطور داخل DABIVO.":"Update the information shown on your DABIVO developer page.",
+ "صورة حساب المطور":"Developer profile picture","صورة المطور":"Developer photo","PNG أو JPG أو WebP — بحد أقصى 2MB":"PNG, JPG or WebP — 2 MB maximum",
+ "اسمك كمطور":"Your developer name","نبذة عنك":"About you","حذف حساب المطور":"Delete developer account",
+ "رفع تطبيق أو لعبة":"Upload an app or game","اسم التطبيق أو اللعبة":"App or game name","النوع":"Type","التصنيف":"Category",
+ "وصف التطبيق":"App description","رقم الإصدار":"Version number","أيقونة التطبيق (PNG/JPG/WebP حتى 2MB)":"App icon (PNG/JPG/WebP up to 2 MB)",
+ "صور التطبيق أو اللعبة (ارفع 4 أو 8 صور)":"App or game screenshots (upload 4 or 8 images)",
+ "ارفع 4 صور بالضبط أو 8 صور بالضبط.":"Upload exactly 4 or exactly 8 images.","ملف APK فقط":"APK file only",
+ "يتم إرسال الملف الآن.":"Uploading your file now.","إلغاء الرفع المحفوظ":"Cancel saved upload",
+ "إدارة التطبيقات والإصدارات":"Manage apps and versions","تظهر هنا التطبيقات المنشورة فقط. تعديلات البيانات والصور تظهر فور حفظها.":"Only your published apps appear here. Changes to details and images take effect as soon as you save.",
+ "الإصدار":"Version","لا توجد إصدارات":"No versions available","✏️ تعديل التطبيق":"✏️ Edit app","حذف التطبيق":"Delete app",
+ "إنشاء إصدار جديد":"Create a new version","رقم الإصدار الجديد":"New version number","ملف APK الجديد":"New APK file",
+ "سيظل الإصدار الحالي متاحًا حتى اكتمال فحص الإصدار الجديد والتحقق من توقيعه.":"The current version will remain available until the new version has been scanned and its signature verified.",
+ "مثال: 1.1.0":"Example: 1.1.0","الفئة":"Category","تغيير الأيقونة (اختياري)":"Change icon (optional)",
+ "اتركه فارغًا للاحتفاظ بالأيقونة الحالية.":"Leave empty to keep the current icon.","استبدال صور التطبيق (اختياري)":"Replace app screenshots (optional)",
+ "إذا اخترت صورًا جديدة، ارفع 4 أو 8 صور بالضبط. اترك الحقل فارغًا للاحتفاظ بالصور الحالية.":"If you choose new images, upload exactly 4 or 8. Leave empty to keep the current images.",
+ "حفظ التعديلات فورًا":"Save changes now","إلغاء":"Cancel","لم ترسل طلب مطور بعد.":"You have not submitted a developer application yet.",
+ "متابعة حالة المراجعة":"Track review status","طلب المطور":"Developer application","التقييمات والتعليقات":"Ratings & reviews",
+ "اختر التطبيق لعرض التنزيلات والتقييمات والتعليقات والرد عليها.":"Choose an app to view downloads, ratings, reviews and reply to users.",
+ "عرض التقييمات والتعليقات":"View ratings & reviews","لا توجد تطبيقات مرتبطة بحسابك حتى الآن.":"No apps are linked to your account yet.",
+ "عدد التنزيلات":"Downloads","عدد التقييمات":"Number of reviews","متوسط التقييم":"Average rating","آراء المستخدمين":"User reviews",
+ "تقييم بدون تعليق":"Rating without a comment","رد المطور":"Developer reply","تعديل ردك":"Edit your reply","الرد على التعليق":"Reply to review",
+ "اكتب ردك للمستخدم...":"Write your reply to the user...","حفظ تعديل الرد":"Save reply","إرسال الرد":"Send reply","حذف التعليق":"Delete comment",
+ "لا توجد تقييمات أو تعليقات لهذا التطبيق حتى الآن.":"There are no ratings or reviews for this app yet.","العودة لحالة المراجعة":"Back to review status",
+ "لوحة إدارة DABIVO":"DABIVO Admin Dashboard","البيانات المعروضة هنا محمّلة مباشرة من Supabase.":"The information shown here is loaded directly from Supabase.",
+ "طلبات المطورين":"Developer applications","التطبيقات المرسلة":"Submitted apps","المنشورة":"Published","الموافقة":"Approve","رفض":"Reject",
+ "لا توجد طلبات مطورين في قاعدة البيانات.":"There are no developer applications in the database.","التطبيقات المنشورة — عرض ومتابعة":"Published apps — overview",
+ "تنزيل نسخة خاصة للفحص":"Download review copy","موافقة ونشر بعد الفحص":"Approve and publish after checks","غير مفحوص":"Not scanned",
+ "لا توجد تطبيقات مرسلة.":"There are no submitted apps.","لا توجد تطبيقات منشورة مرتبطة بحسابك حتى الآن.":"No published apps are linked to your account yet.",
+ "طلبات الإدارة: ":"Admin requests: ","تطبيقات الإدارة: ":"Admin apps: ","إصدارات الإدارة: ":"Admin versions: ",
+ "تقييمات الإدارة: ":"Admin reviews: ","بلاغات الإدارة: ":"Admin reports: ","طلب المطورين: ":"Developer application: ",
+ "تطبيقاتك: ":"Your apps: ","إصداراتك: ":"Your versions: ","جارٍ تحميل البيانات...":"Loading data...",
+ "سجّل الدخول لمتابعة حالة بلاغاتك.":"Sign in to track your reports.","جارٍ تحميل تحديثات بلاغاتك...":"Loading your report updates...",
+ "متابعة بلاغاتك":"Your report updates","لا توجد تحديثات على بلاغاتك لهذا التطبيق حتى الآن.":"There are no updates for your reports on this app yet.",
+ "تعذر تحميل تحديثات البلاغات: ":"Could not load report updates: ","تعذر تحميل التقييمات والتنزيلات: ":"Could not load ratings and downloads: ",
+ "تعذر تحميل التقييمات: ":"Could not load ratings: ","تعذر تحميل البلاغات: ":"Could not load reports: ",
+ "وصل تحديث جديد في طلبات المطورين.":"A new update is available for your developer applications.",
+ "تم تحديث حالة طلب المطور الخاص بك.":"Your developer application status has been updated.",
+ "وصل طلب أو تحديث جديد لتطبيق.":"A new app submission or update has arrived.",
+ "تم تحديث حالة تطبيقك أو لعبتك.":"Your app or game status has been updated.",
+ "تم تحديث تقييم أو تعليق على أحد التطبيقات.":"A rating or review on one of your apps has been updated.",
+ "تم نشر تطبيق أو لعبة جديدة على DABIVO.":"A new app or game has been published on DABIVO.",
+ "صفحة المطوّر غير متاحة أو لا يملك تطبيقات منشورة.":"This developer page is unavailable or has no published apps.",
+ "مطور تطبيقات على DABIVO":"App developer on DABIVO","حدث خطأ أثناء تحميل الصفحة":"An error occurred while loading the page",
+ "لا توجد تقييمات بعد. كن أول من يقيّم التطبيق.":"No reviews yet. Be the first to review this app.",
+ "لا توجد تقييمات بعد":"No reviews yet","هذه الصلاحية للإدارة فقط.":"This action is restricted to administrators.",
+ "هل تريد حذف التعليق فقط مع الإبقاء على التقييم بالنجوم؟":"Do you want to delete only the comment while keeping the star rating?",
+ "سيتم حذف التطبيق وكل إصداراته وملفات APK والصور المرتبطة به نهائيًا. هل تريد المتابعة؟":"This will permanently delete the app, all its versions, APK files and related images. Do you want to continue?",
+ "سيتم حذف التطبيق المنشور وكل إصدارات APK والصور والتقييمات المرتبطة به نهائيًا. هل تريد المتابعة؟":"This will permanently delete the published app, all APK versions, images and related reviews. Continue?",
+ "لتأكيد الحذف اكتب اسم التطبيق كما يظهر: ":"To confirm deletion, type the app name exactly as shown: ",
+ "لتأكيد الحذف اكتب اسم التطبيق كما هو: ":"To confirm deletion, type the app name exactly as shown: ",
+ "جارٍ حذف التطبيق وملفاته...":"Deleting app and its files...","تم حذف التطبيق وملفاته.":"The app and its files have been deleted.",
+ "تم حذف التطبيق.":"The app has been deleted.","تعذر حذف التطبيق.":"Could not delete the app.","تعذر حذف التطبيق: ":"Could not delete app: ",
+ "تعذر حذف التعليق: ":"Could not delete comment: ","جارٍ الحذف...":"Deleting...","إعادة المحاولة":"Try again",
+ "انتهت جلسة الدخول.":"Your session has expired.","تحذير: سيتم حذف صفة المطور وصفحة المطور وجميع تطبيقاتك وإصداراتها وسجلاتها من المتجر. سيظل حساب تسجيل الدخول العادي موجودًا. هل تريد المتابعة؟":"Warning: Your developer status, developer page, all your apps, versions and store records will be deleted. Your regular sign-in account will remain. Continue?",
+ "لتأكيد الحذف النهائي، اكتب: حذف حساب المطور":"To confirm permanent deletion, type: Delete developer account",
+ "جارٍ حذف حساب المطور...":"Deleting developer account...","تعذر حذف ملفات التطبيقات.":"Could not delete app files.",
+ "تم حذف ملفات التطبيقات وبيانات المطور. حساب تسجيل الدخول العادي ما زال موجودًا.":"App files and developer data have been deleted. Your regular sign-in account still exists.",
+ "تعذر حذف حساب المطور: ":"Could not delete developer account: ","يوجد رفع محفوظ لهذا التطبيق. اختر ملف APK نفسه بنفس الاسم والحجم لاستكمال الرفع من آخر نقطة محفوظة. لا تحتاج لإعادة رفع الأيقونة أو الصور.":"A saved upload exists for this app. Select the same APK with the same name and size to resume from the last saved point. You do not need to upload the icon or screenshots again.",
+ "يوجد رفع سابق قابل للاستكمال":"A previous upload can be resumed","هل تريد إلغاء بيانات الاستكمال المحفوظة على هذا الجهاز؟ لن يتم حذف أي ملف من Google Drive أو سجل التطبيق الموجود.":"Do you want to clear the saved resume data on this device? No files in Google Drive or existing app records will be deleted.",
+ "تعذر مسح بيانات الاستكمال من المتصفح.":"Could not clear resume data from this browser.","تم إلغاء الاستكمال المحفوظ":"Saved upload resume data was cancelled.",
+ "تم مسح بيانات الاستكمال من هذا الجهاز فقط. سجل التطبيق القديم وجلسة الرفع على الخادم لم يتم حذفهما. لبدء رفع جديد، أكمل اختيار الأيقونة والصور وملف APK.":"Only the resume data on this device was cleared. The existing app record and server upload session were not deleted. To start a new upload, select the icon, screenshots and APK again.",
+ "تم إلغاء بيانات الاستكمال المحفوظة على هذا الجهاز.":"Saved resume data on this device was cancelled.",
+ "يجب أن تكون مسجل الدخول ومقبولًا كمطور.":"You must be signed in and approved as a developer.",
+ "هناك رفع محفوظ لملف مختلف. اختر نفس ملف APK السابق بالاسم والحجم، أو امسح جلسة الاستكمال من زر إلغاء الرفع المحفوظ.":"A saved upload exists for a different file. Select the original APK with the same name and size, or clear the saved session using Cancel saved upload.",
+ "ارفع أيقونة صورة صحيحة لا يتجاوز حجمها 2MB.":"Upload a valid image icon no larger than 2 MB.",
+ "يجب اختيار 4 أو 8 صور بالضبط.":"You must select exactly 4 or 8 screenshots.",
+ "يمكنك العودة إلى الصفحة لاحقًا واختيار ملف APK نفسه لاستكمال الرفع. استمرار العمل بالخلفية أثناء إغلاق المتصفح غير مضمون.":"You can return later and select the same APK to resume the upload. Background uploading is not guaranteed when the browser is closed.",
+ "تعذر حفظ بيانات الاستكمال على هذا الجهاز. لا تغلق الصفحة قبل انتهاء الرفع.":"Could not save resume data on this device. Do not close the page until the upload finishes.",
+ "اكتمل إرسال أجزاء الملف":"All file chunks have been uploaded","جارٍ رفع ملف APK...":"Uploading APK...","جارٍ تأكيد حفظ الملف...":"Confirming file storage...",
+ "جارٍ رفع الأيقونة والصور...":"Uploading icon and screenshots...","جارٍ إنشاء جلسة رفع قابلة للاستكمال...":"Creating a resumable upload session...",
+ "لم يرجع خادم الرفع معرف جلسة الاستكمال.":"The upload server did not return a resumable session ID.",
+ "جارٍ التحقق من آخر جزء محفوظ...":"Checking the last saved chunk...","أعاد خادم الرفع موضع استكمال غير صالح.":"The upload server returned an invalid resume position.",
+ "انقطع رفع أحد أجزاء الملف. أعد المحاولة لاستكماله.":"A file chunk upload was interrupted. Try again to resume.",
+ "لم يؤكد Google Drive استلام الجزء الحالي. أعد المحاولة لاستعادة موضع الرفع.":"Google Drive did not confirm receipt of the current chunk. Try again to restore the upload position.",
+ "جارٍ إنهاء الرفع والتحقق من الملف...":"Finishing the upload and verifying the file...",
+ "اكتمل إرسال كل الأجزاء. يجري الآن إنشاء سجل الإصدار بعد تأكيد حفظ الملف.":"All chunks were sent. The version record is now being created after confirming the file was saved.",
+ "لم يؤكد الخادم اكتمال حفظ ملف APK.":"The server did not confirm that the APK was fully saved.",
+ "اكتمل رفع الملف بنجاح":"File uploaded successfully","توقف الرفع ويمكن استكماله":"Upload paused — you can resume it",
+ "لم يكتمل الرفع: ":"Upload incomplete: ","إرسال التطبيق للمراجعة":"Submit app for review",
+ "لا توجد تطبيقات منشورة حاليًا.":"No apps are currently published.",
+ "لا توجد تطبيقات منشورة ومتاحة للتنزيل حاليًا.":"There are no published apps available for download right now.",
+ "تم جلب التطبيقات، لكن تعذر جلب بيانات الإصدارات: ":"Apps were loaded, but version information could not be retrieved: ",
+ "مفيش نتائج مطابقة للبحث حاليًا.":"No matching results found.","عرض التفاصيل والتنزيل":"View details and download",
+ "إزالة من المفضلة":"Remove from favorites","مشاركة":"Share","حول":"About","أضف تقييمك وتعليقك":"Add your rating and review",
+ "يمكنك تعديل تقييمك وتعليقك لاحقًا.":"You can edit your rating and review later.","الإبلاغ عن التطبيق":"Report this app",
+ "جارٍ تحميل التقييمات...":"Loading reviews...","صفحة المطوّر":"Developer page","تطبيق منشور":"Published app",
+ "العودة للمتجر":"Back to store","تعذر فتح صفحة المطوّر":"Could not open developer page",
+ "تحميل للأندرويد":"Install on Android","تثبيت للآيفون":"Install on iPhone","إغلاق":"Close",
+ "إضافة إلى الشاشة الرئيسية":"Add to Home Screen","تثبيت التطبيق":"Install app","الترتيب المقترح":"Recommended",
+ "الأعلى تقييمًا":"Top rated","الأحدث":"Newest","كل الأقسام":"All categories","اجتماعي":"Social","أدوات":"Tools",
+ "ترفيه":"Entertainment","أكشن":"Action","ألغاز":"Puzzle","رياضة":"Sports","الكل":"All",
+ "التطبيقات":"Apps","الألعاب":"Games","القسم":"Category","مطور":"Developer","المطوّر":"Developer",
+ "المطوّر":"Developer","الموافقة":"Approve","مرفوض":"Rejected","مقبول":"Approved","مقبول ومنشور":"Approved & published",
+ "قيد المراجعة":"Under review","قيد الفحص":"Scanning","غير محدد":"Not specified","معتمد":"Verified",
+ "البلاغات":"Reports","لا توجد بلاغات قيد المراجعة حاليًا.":"There are no reports awaiting review.",
+ "تم رفض البلاغ بنجاح.":"The report was rejected successfully.","تم تحديث حالة البلاغ بنجاح.":"The report status was updated successfully.",
+ "تعذر تحديث البلاغ: ":"Could not update report: ","إرسال البلاغ بسرية":"Submit report privately",
+ "جارٍ إرسال البلاغ...":"Submitting report...","تم استلام بلاغك بنجاح. ستراجعه إدارة DABIVO.":"Your report was received. The DABIVO team will review it.",
+ "سجّل الدخول أولًا لإرسال بلاغ.":"Sign in first to submit a report.","اختر سبب البلاغ.":"Choose a reason for the report.",
+ "جارٍ إرسال التقييم...":"Submitting review...","تم حفظ تقييمك بنجاح. يمكنك تعديله بإرسال تقييم جديد.":"Your review was saved. You can update it by submitting a new review.",
+ "سجّل الدخول من زر «حسابي» أولًا حتى تتمكن من التقييم والتعليق.":"Sign in using the My Account button to rate and comment.",
+ "سجّل الدخول من زر «حسابي» حتى تتمكن من إضافة تقييم.":"Sign in using the My Account button to add a review.",
+ "لم يتم التثبيت. يمكنك اختيار «إضافة إلى الشاشة الرئيسية» من قائمة Chrome (⋮).":"Installation was not completed. You can choose “Add to Home Screen” from the Chrome menu (⋮).",
+ "تحميل DABIVO":"Get DABIVO","اختار جهازك لإضافة DABIVO إلى الشاشة الرئيسية كتطبيق سريع، بدون تنزيل APK.":"Choose your device to add DABIVO to your home screen as an app, without downloading an APK.",
+ "على الآيفون: افتح الموقع في Safari، واضغط زر المشاركة":"On iPhone: Open the website in Safari and tap the Share button.",
+ "لإضافة DABIVO على Android: افتح قائمة Chrome (⋮) أعلى الشاشة، ثم اختر":"To add DABIVO on Android: Open the Chrome menu (⋮), then choose.",
+ "سيظهر رمز DABIVO على شاشة هاتفك مثل أي تطبيق. لا تحتاج إلى ملف APK.":"The DABIVO icon will appear on your home screen like an app. No APK file is needed.",
+ "عندك تطبيق أو لعبة؟":"Have an app or a game?","انضم كمطوّر وارفع تطبيقك ليتم فحصه ونشره في المتجر.":"Join as a developer and submit your app for review and publishing.",
+ "اكتشف تطبيقاتك المفضلة في مكان واحد.":"Discover your favorite apps in one place."
+ });
  const attrMap={"ابحث عن تطبيق أو لعبة...":"Search apps or games...","بحث":"Search","ترتيب النتائج":"Sort results","اكتب رأيك في التطبيق (حتى 1000 حرف)...":"Write your review (up to 1,000 characters)...","اكتب ردك للمستخدم...":"Write a reply to the user..."};
  let current='ar',observer=null;
  const translateText=(value)=>{
-  const trimmed=value.trim();
-  if(translations[trimmed])return value.replace(trimmed,translations[trimmed]);
-  let result=value;
+  const original=String(value??'');
+  const trimmed=original.trim();
+  if(translations[trimmed])return original.replace(trimmed,translations[trimmed]);
+  let result=original;
   for(const [ar,en] of Object.entries(translations)){
-   if(ar.length>5&&result.includes(ar))result=result.split(ar).join(en);
+   if(ar.length>4&&result.includes(ar))result=result.split(ar).join(en);
   }
   return result;
  };
+ function translateElement(el){
+  if(!el||el.nodeType!==1||el.closest('script,style'))return;
+  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let n;
+  while((n=walk.nextNode())){
+   if(n.parentElement?.closest('script,style,textarea,[data-ar],[contenteditable="true"]'))continue;
+   if(n.__dabivoOriginalText===undefined)n.__dabivoOriginalText=n.nodeValue;
+   const next=current==='en'?translateText(n.__dabivoOriginalText):n.__dabivoOriginalText;
+   if(n.nodeValue!==next)n.nodeValue=next;
+  }
+  const nodes=[el,...el.querySelectorAll('*')];
+  for(const node of nodes){
+   for(const a of ['placeholder','title','aria-label','alt']){
+    if(!node.hasAttribute?.(a))continue;
+    const key='__dabivoOriginal_'+a;
+    if(node[key]===undefined)node[key]=node.getAttribute(a);
+    const next=current==='en'?(translations[node[key]]||attrMap[node[key]]||translateText(node[key])):node[key];
+    if(node.getAttribute(a)!==next)node.setAttribute(a,next);
+   }
+  }
+ }
  function apply(lang){
   current=lang==='en'?'en':'ar';
   try{localStorage.setItem('dabivo-language',current)}catch(e){}
   const html=document.documentElement;html.lang=current;html.dir=current==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-ar][data-en]').forEach(el=>{el.innerHTML=el.dataset[current]??el.innerHTML});
+  translateElement(document.body);
   const langBtn=document.getElementById('lang');if(langBtn)langBtn.textContent=current==='ar'?'EN':'عربي';
   const q=document.getElementById('query');if(q)q.placeholder=current==='ar'?'ابحث عن تطبيق أو لعبة...':'Search apps or games...';
   const search=document.getElementById('search');if(search)search.textContent=current==='ar'?'بحث':'Search';
   const reset=document.getElementById('reset');if(reset)reset.textContent=current==='ar'?'عرض الكل':'Show all';
-  if(current==='en'){
-   document.querySelectorAll('body *').forEach(el=>{
-    if(el.children.length===0&&!['SCRIPT','STYLE','TEXTAREA'].includes(el.tagName)&&!el.hasAttribute('data-ar')){const t=el.firstChild;if(t&&t.nodeType===3)t.nodeValue=translateText(t.nodeValue)}
-    for(const a of ['placeholder','title','aria-label'])if(el.hasAttribute(a)){const v=el.getAttribute(a);if(translations[v])el.setAttribute(a,translations[v]);else if(attrMap[v])el.setAttribute(a,attrMap[v])}
-   });
-  }
-  document.querySelectorAll('option').forEach(o=>{if(current==='en'&&translations[o.textContent.trim()])o.textContent=translations[o.textContent.trim()]});
+  document.querySelectorAll('option').forEach(o=>{if(o.__dabivoOriginalText===undefined)o.__dabivoOriginalText=o.textContent;const v=current==='en'?translateText(o.__dabivoOriginalText):o.__dabivoOriginalText;if(o.textContent!==v)o.textContent=v});
   window.dispatchEvent(new CustomEvent('dabivo-language-change',{detail:{language:current}}));
  }
  window.DABIVO_SET_LANGUAGE=apply;
  const saved=(()=>{try{return localStorage.getItem('dabivo-language')}catch(e){return null}})();
  apply(saved==='en'?'en':'ar');
  observer=new MutationObserver(records=>{
-  if(current!=='en')return;
+  if(current!=='en'&&current!=='ar')return;
   for(const record of records){
-   if(record.type==='characterData'){const n=record.target;if(n.parentElement&&!n.parentElement.closest('script,style,textarea,[data-ar]')){const v=translateText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+   if(record.type==='characterData'){
+    const n=record.target;
+    if(n.parentElement&&!n.parentElement.closest('script,style,textarea,[data-ar],[contenteditable="true"]')){
+     if(n.__dabivoOriginalText===undefined)n.__dabivoOriginalText=n.nodeValue;
+     const next=current==='en'?translateText(n.__dabivoOriginalText):n.__dabivoOriginalText;
+     if(n.nodeValue!==next)n.nodeValue=next;
+    }
+   }
    record.addedNodes?.forEach(node=>{
-    if(node.nodeType===3){const v=translateText(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v}
-    else if(node.nodeType===1&&!node.closest('script,style')){
-     if(node.matches?.('[data-ar][data-en]'))node.innerHTML=node.dataset[current]??node.innerHTML;
-     node.querySelectorAll?.('[data-ar][data-en]').forEach(el=>{el.innerHTML=el.dataset[current]??el.innerHTML});
-     node.querySelectorAll?.('*').forEach(el=>{
-      if(el.children.length===0&&!el.hasAttribute('data-ar')&&el.firstChild?.nodeType===3){const v=translateText(el.textContent);if(v!==el.textContent)el.textContent=v}
-      for(const a of ['placeholder','title','aria-label'])if(el.hasAttribute(a)){const v=el.getAttribute(a);if(translations[v])el.setAttribute(a,translations[v]);else if(attrMap[v])el.setAttribute(a,attrMap[v])}
-     });
-     if(node.children.length===0&&!node.hasAttribute('data-ar')&&node.firstChild?.nodeType===3){const v=translateText(node.textContent);if(v!==node.textContent)node.textContent=v}
+    if(node.nodeType===1)translateElement(node);
+    else if(node.nodeType===3&&node.parentElement&&!node.parentElement.closest('script,style,textarea,[data-ar],[contenteditable="true"]')){
+     if(node.__dabivoOriginalText===undefined)node.__dabivoOriginalText=node.nodeValue;
+     const next=current==='en'?translateText(node.__dabivoOriginalText):node.__dabivoOriginalText;
+     if(node.nodeValue!==next)node.nodeValue=next;
     }
    });
   }
