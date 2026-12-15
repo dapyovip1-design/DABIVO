@@ -1112,8 +1112,9 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     }
     if(note)note.textContent='اكتمل الرفع، جارٍ إنشاء سجل الإصدار والفحص...';
     const done=await call({action:'finish',session_id:sessionId});if(done.success!==true)throw new Error(done.error||'لم يكتمل تسجيل الإصدار.');
+     let scanTriggerMessage='';try{const trigger=await sb().functions.invoke('trigger-dabivo-scan',{body:{version_id:done.version_id||done.versionId||null}});if(trigger.error)throw trigger.error;scanTriggerMessage=' بدأ الفحص التلقائي الآن.'}catch(triggerError){console.error('Automatic scanner trigger failed:',triggerError);scanTriggerMessage=' وسيبدأ الفحص من التشغيل الدوري إذا تعذر التشغيل الفوري.'}
     try{localStorage.removeItem(resumeKey)}catch(_){}
-    await loadRemote();render();alert('تم رفع الإصدار الجديد. سيظل الإصدار المنشور الحالي متاحًا حتى اكتمال الفحص والتحقق من التوقيع.');
+    await loadRemote();render();alert('تم رفع الإصدار الجديد.'+scanTriggerMessage+' سيظل الإصدار المنشور الحالي متاحًا حتى اكتمال الفحص والتحقق من التوقيع.');
    }catch(err){if(note)note.textContent='توقف الرفع: '+err.message+' (جلسة الرفع قد تبقى محفوظة على الخادم، لكن هذه الشاشة لا تستعيدها تلقائيًا).';button.disabled=false;button.textContent='إعادة المحاولة'}
    finally{busy=false}
   });
