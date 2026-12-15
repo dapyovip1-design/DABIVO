@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.manage-developer-app]
 verify_jwt = true
+
+[functions.trigger-dabivo-scan]
+verify_jwt = true
