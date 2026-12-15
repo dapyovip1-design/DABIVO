@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dapyovip1-design.github.io/DABIVO/sitemap.xml
+Sitemap: https://dabivo.vercel.app/sitemap.xml
