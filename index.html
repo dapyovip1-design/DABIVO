@@ -1051,7 +1051,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  window.DABIVO_LOAD_MY_REPORT_UPDATES=loadMyReportUpdates;
  function versionsFor(app){return (remote.versions||[]).filter(v=>v.app_id===app.id)}
  async function loadDeveloperFeedback(appId){const {data,error}=await sb().rpc('get_developer_app_feedback',{p_app_id:appId});if(error)throw error;remote.feedback=data||null;feedbackAppId=appId;}
- function dabivoSuccessNotice(message){
+ function dabivoSuccessNotice(message,englishMessage){
+  const isEnglish=(()=>{try{return localStorage.getItem('dabivo-language')==='en'}catch(e){return document.documentElement.lang==='en'}})();
   let old=document.getElementById('dabivo-branded-success');
   if(old)old.remove();
   const overlay=document.createElement('div');
@@ -1068,10 +1069,11 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
   title.textContent='DABIVO';
   title.style.cssText='font-size:20px;font-weight:800;letter-spacing:1px;margin-bottom:9px';
   const body=document.createElement('p');
-  body.textContent=String(message||'تمت العملية بنجاح.');
+  body.textContent=isEnglish?String(englishMessage||'Operation completed successfully.'):String(message||'تمت العملية بنجاح.');
+  body.dir=isEnglish?'ltr':'rtl';
   body.style.cssText='margin:0 0 20px;color:#c9d7e9;line-height:1.8;font-size:15px';
   const close=document.createElement('button');
-  close.type='button';close.textContent='حسنًا';
+  close.type='button';close.textContent=isEnglish?'OK':'حسنًا';
   close.style.cssText='min-width:120px;padding:10px 22px;border:0;border-radius:12px;background:linear-gradient(110deg,#2878ed,#4b9dff);color:white;font:inherit;font-weight:700;cursor:pointer';
   close.onclick=()=>overlay.remove();
   panel.append(mark,title,body,close);overlay.appendChild(panel);
@@ -1168,7 +1170,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const response=await fetch('https://livqlruetqjoxpoyaios.supabase.co/functions/v1/manage-developer-app',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},body:JSON.stringify({action:'delete',app_id:target.id})});
     const result=await response.json().catch(()=>({}));
     if(!response.ok||!result.success)throw new Error(result.error||'تعذر حذف التطبيق.');
-    editingAppId=null;await loadRemote();render();dabivoSuccessNotice(result.message||'تم حذف التطبيق وملفاته.');
+    editingAppId=null;await loadRemote();render();dabivoSuccessNotice(result.message||'تم حذف التطبيق وملفاته.','The app and its files have been deleted.');
    }catch(err){alert('تعذر حذف التطبيق: '+err.message);b.disabled=false;b.textContent='حذف التطبيق'}
    finally{busy=false}
   });
@@ -1194,7 +1196,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const response=await fetch('https://livqlruetqjoxpoyaios.supabase.co/functions/v1/manage-developer-app',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WUMMXgkRTc-YLmK35cLHvg_ZSXSpuAV','Content-Type':'application/json'},body:JSON.stringify({action:'update',app_id:app.id,name:String(f.get('name')).trim(),app_type:String(f.get('app_type')),category:String(f.get('category')).trim(),description:String(f.get('description')).trim(),icon_url:iconUrl,screenshots})});
     const result=await response.json().catch(()=>({}));
     if(!response.ok||!result.success)throw new Error(result.error||'تعذر حفظ التعديلات.');
-    editingAppId=null;await loadRemote();render();dabivoSuccessNotice(result.message||'تم حفظ التعديلات فورًا.');
+    editingAppId=null;await loadRemote();render();dabivoSuccessNotice(result.message||'تم حفظ التعديلات فورًا.','Your changes have been saved successfully.');
    }catch(err){msg('editDeveloperAppMsg','تعذر حفظ التعديلات: '+err.message);submit.disabled=false;submit.textContent='حفظ التعديلات فورًا'}
    finally{busy=false}
   };
@@ -1233,7 +1235,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const done=await call({action:'finish',session_id:sessionId});if(done.success!==true)throw new Error(done.error||'لم يكتمل تسجيل الإصدار.');
      let scanTriggerMessage='';try{const trigger=await sb().functions.invoke('trigger-dabivo-scan',{body:{version_id:done.version_id||done.versionId||null}});if(trigger.error)throw trigger.error;scanTriggerMessage=' بدأ الفحص التلقائي الآن.'}catch(triggerError){console.error('Automatic scanner trigger failed:',triggerError);scanTriggerMessage=' وسيبدأ الفحص من التشغيل الدوري إذا تعذر التشغيل الفوري.'}
     try{localStorage.removeItem(resumeKey)}catch(_){}
-    await loadRemote();render();dabivoSuccessNotice('تم رفع الإصدار الجديد.'+scanTriggerMessage+' سيظل الإصدار المنشور الحالي متاحًا حتى اكتمال الفحص والتحقق من التوقيع.');
+    await loadRemote();render();dabivoSuccessNotice('تم رفع الإصدار الجديد.'+scanTriggerMessage+' سيظل الإصدار المنشور الحالي متاحًا حتى اكتمال الفحص والتحقق من التوقيع.', 'The new version has been uploaded. '+(scanTriggerMessage.includes('بدأ الفحص التلقائي الآن')?'Automatic scanning has started. ':'Scanning will start through the scheduled workflow if immediate scanning is unavailable. ')+'The currently published version will remain available until scanning and signature verification are complete.');
    }catch(err){if(note)note.textContent='توقف الرفع: '+err.message+' (جلسة الرفع قد تبقى محفوظة على الخادم، لكن هذه الشاشة لا تستعيدها تلقائيًا).';button.disabled=false;button.textContent='إعادة المحاولة'}
    finally{busy=false}
   });
@@ -1329,7 +1331,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     if(!response.ok)throw new Error(result.error||'تعذر حذف ملفات التطبيقات.');
     if(auth().profile){window.DABIVO_AUTH={...auth(),profile:{...auth().profile,role:'user'}}}
     await loadRemote();tab='dashboard';render();
-    dabivoSuccessNotice(result.message||'تم حذف ملفات التطبيقات وبيانات المطور. حساب تسجيل الدخول العادي ما زال موجودًا.');
+    dabivoSuccessNotice(result.message||'تم حذف ملفات التطبيقات وبيانات المطور. حساب تسجيل الدخول العادي ما زال موجودًا.','The developer apps and data have been deleted. Your regular login account is still active.');
     window.dispatchEvent(new Event('dabivo-auth-change'));
    }catch(err){alert('تعذر حذف حساب المطور: '+err.message);deleteDev.disabled=false;deleteDev.textContent='حذف حساب المطور'}
    finally{busy=false}
