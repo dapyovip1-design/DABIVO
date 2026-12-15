@@ -715,6 +715,12 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     isPublishedDevApp:true,fileId:'',fileName:v?.file_name||'',
     versionId:v?.id||'',isRemoteApp:true
    };
+   // Always use the database description; store cards intentionally no longer contain it.
+   item.desc=app.description||'';
+   item.category=app.category||(game?'لعبة':'تطبيق');
+   item.name=app.name||item.name;
+   item.iconUrl=app.icon_url||item.iconUrl||'';
+   item.screenshots=Array.isArray(app.screenshots)?app.screenshots:item.screenshots||[];
    if(existing&&v){item.version=v.version_name||v.version||item.version;item.size=(v.file_size/1048576).toFixed(1)+' MB';item.versionId=v.id;item.fileName=v.file_name;item.isRemoteApp=true;}
    await detail(slug,item);
    window.scrollTo({top:0,behavior:'smooth'});
