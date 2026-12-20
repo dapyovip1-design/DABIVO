@@ -400,10 +400,15 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
       const {data,error}=await client.from('profiles').select('id,display_name,avatar_url,role').eq('id',user.id).maybeSingle();
       if(error) console.warn('Profile load:',error.message);
       profile=data||null;
-      // Compatibility with older DABIVO profile schemas that store admin access in is_admin.
-      if(user && (!profile || (!profile.role && profile.is_admin!==true))){
+      // Read legacy admin flags even when role is already set to "user".
+      if(user){
         const fallback=await client.from('profiles').select('id,is_admin,admin').eq('id',user.id).maybeSingle();
         if(!fallback.error && fallback.data)profile={...profile,...fallback.data};
+        // Supabase app_metadata is server-managed and can also carry the admin role.
+        const appRole=String(user.app_metadata?.role||'').toLowerCase();
+        if(appRole==='admin'||user.app_metadata?.is_admin===true){
+          profile={...(profile||{}),role:appRole==='admin'?'admin':profile?.role,is_admin:true};
+        }
       }
     }
     // Ignore late profile responses from a previous account/session.
@@ -423,7 +428,8 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
         .catch(error=>console.warn('Automatic queued scan trigger failed:',error));
     }
   }
-  client.auth.onAuthStateChange((_event,session)=>{applySession(session).catch(console.error)});
+  // Defer profile queries until Supabase finishes its auth callback lock.
+  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session).catch(console.error),0)});
   client.auth.getSession().then(({data,error})=>{
     if(error) console.error('Auth session:',error.message);
     return applySession(data?.session||null);
@@ -1036,7 +1042,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  const btn=document.getElementById('developerPortalBtn'),adminBtn=document.getElementById('adminPortalBtn'),root=document.getElementById('routePage');
  if(!btn||!root)return;
  const sb=()=>window.DABIVO_SUPABASE, auth=()=>window.DABIVO_AUTH||{};
- const isAdmin=()=>{const p=auth().profile||{};return String(p.role||'').toLowerCase()==='admin'||p.is_admin===true||p.admin===true;};
+ const isAdmin=()=>{const p=auth().profile||{},u=auth().user||{};return String(p.role||u.app_metadata?.role||'').toLowerCase()==='admin'||p.is_admin===true||p.admin===true||u.app_metadata?.is_admin===true;};
  const user=()=>auth().user;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const statusLabel=s=>({pending:'قيد المراجعة',reviewing:'قيد الفحص',resolved:'تم اتخاذ إجراء',dismissed:'مرفوض',published:'مقبول ومنشور',approved:'مقبول',rejected:'مرفوض',قيد_المراجعة:'قيد المراجعة'}[s]||s||'غير محدد');
