@@ -1064,7 +1064,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     client.from('app_versions').select('id,app_id,version,version_name,file_name,file_size,scan_status,signature_status,package_path,created_at').order('created_at',{ascending:false}).limit(300),
     client.rpc('admin_get_recent_app_reviews'),
     client.rpc('admin_get_recent_app_reports'),
-    client.from('developer_payment_requests').select('id,user_id,developer_name,email,bio,payment_method,amount_egp,transaction_reference,proof_path,status,created_at').order('created_at',{ascending:false}).limit(200)
+    client.from('developer_payment_requests').select('id,user_id,developer_name,email,bio,sender_name,sender_identifier,payment_method,amount_egp,transaction_reference,proof_path,status,created_at').order('created_at',{ascending:false}).limit(200)
    ]);
    remote.allRequests=rq.data||[];remote.allApps=ar.data||[];remote.allVersions=vr.data||[];remote.allReviews=rv.data||[];remote.allReports=rp.data||[];remote.paymentRequests=pr.data||[];
    addError('طلبات الإدارة: ',rq.error);addError('تطبيقات الإدارة: ',ar.error);addError('إصدارات الإدارة: ',vr.error);addError('تقييمات الإدارة: ',rv.error);addError('بلاغات الإدارة: ',rp.error);addError('طلبات الدفع: ',pr.error);
