@@ -397,13 +397,15 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
     const user=session?.user||null;
     let profile=null;
     if(user){
-      const {data,error}=await client.from('profiles').select('id,display_name,avatar_url,role').eq('id',user.id).maybeSingle();
+      // Read the existing profile row without assuming a specific schema column.
+      const {data,error}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle();
       if(error) console.warn('Profile load:',error.message);
       profile=data||null;
-      // Compatibility with older DABIVO profile schemas that store admin access in is_admin.
-      if(user && (!profile || (!profile.role && profile.is_admin!==true))){
-        const fallback=await client.from('profiles').select('id,is_admin,admin').eq('id',user.id).maybeSingle();
-        if(!fallback.error && fallback.data)profile={...profile,...fallback.data};
+      if(profile && !profile.role){
+        profile.role=user.app_metadata?.role||user.app_metadata?.user_role||profile.user_role||null;
+      }
+      if(profile && profile.is_admin!==true && profile.admin!==true){
+        profile.is_admin=user.app_metadata?.is_admin===true;
       }
     }
     // Ignore late profile responses from a previous account/session.
@@ -1036,7 +1038,7 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
  const btn=document.getElementById('developerPortalBtn'),adminBtn=document.getElementById('adminPortalBtn'),root=document.getElementById('routePage');
  if(!btn||!root)return;
  const sb=()=>window.DABIVO_SUPABASE, auth=()=>window.DABIVO_AUTH||{};
- const isAdmin=()=>{const p=auth().profile||{};return String(p.role||'').toLowerCase()==='admin'||p.is_admin===true||p.admin===true;};
+ const isAdmin=()=>{const p=auth().profile||{},u=auth().user||{};return String(p.role||p.user_role||u.app_metadata?.role||u.app_metadata?.user_role||'').toLowerCase()==='admin'||p.is_admin===true||p.admin===true||u.app_metadata?.is_admin===true;};
  const user=()=>auth().user;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const statusLabel=s=>({pending:'قيد المراجعة',reviewing:'قيد الفحص',resolved:'تم اتخاذ إجراء',dismissed:'مرفوض',published:'مقبول ومنشور',approved:'مقبول',rejected:'مرفوض',قيد_المراجعة:'قيد المراجعة'}[s]||s||'غير محدد');
