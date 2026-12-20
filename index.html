@@ -1526,7 +1526,17 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    };
   }
  }
- async function openPortal(which){if(!user()){alert('سجّل الدخول أولًا.');return}if(which==='admin'&&!isAdmin())return;await loadRemote();tab=which;render();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('nav')?.classList.remove('open')}
+ async function openPortal(which){
+  try{
+   if(!auth().ready){alert('جارٍ التحقق من الحساب. انتظر لحظة ثم اضغط مرة أخرى.');return}
+   if(!user()){alert('سجّل الدخول أولًا.');return}
+   if(which==='admin'&&!isAdmin()){alert('حسابك لا يمتلك صلاحية الإدارة حسب بيانات Supabase.');return}
+   await loadRemote();tab=which;render();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('nav')?.classList.remove('open');
+  }catch(err){
+   console.error('DABIVO portal open error:',err);
+   alert('تعذر فتح البوابة بسبب خطأ في تحميل بيانات Supabase: '+(err?.message||String(err))+'\nافتح الصفحة من جديد أو راجع صلاحيات جداول قاعدة البيانات.');
+  }
+ }
  btn.addEventListener('click',()=>openPortal('dashboard'));
  adminBtn?.addEventListener('click',()=>openPortal('admin'));
  let realtimeChannel=null,realtimeRefreshTimer=null,lastRealtimeNotice='';
