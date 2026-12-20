@@ -400,15 +400,17 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
       const {data,error}=await client.from('profiles').select('id,display_name,avatar_url,role').eq('id',user.id).maybeSingle();
       if(error) console.warn('Profile load:',error.message);
       profile=data||null;
-      // Read legacy admin flags even when role is already set to "user".
-      if(user){
-        const fallback=await client.from('profiles').select('id,is_admin,admin').eq('id',user.id).maybeSingle();
-        if(!fallback.error && fallback.data)profile={...profile,...fallback.data};
-        // Supabase app_metadata is server-managed and can also carry the admin role.
-        const appRole=String(user.app_metadata?.role||'').toLowerCase();
-        if(appRole==='admin'||user.app_metadata?.is_admin===true){
-          profile={...(profile||{}),role:appRole==='admin'?'admin':profile?.role,is_admin:true};
-        }
+      // profiles only has id, display_name, avatar_url, role. Confirm admin
+      // privileges through the SECURITY DEFINER helper as a fallback if the
+      // profile row is hidden by RLS or the role query is unavailable.
+      const {data:adminCheck,error:adminCheckError}=await client.rpc('has_role',{required_role:'admin'});
+      if(!adminCheckError && adminCheck===true){
+        profile={...(profile||{}),role:'admin',is_admin:true};
+      }
+      // Supabase app_metadata is server-managed and can also carry the admin role.
+      const appRole=String(user.app_metadata?.role||'').toLowerCase();
+      if(appRole==='admin'||user.app_metadata?.is_admin===true){
+        profile={...(profile||{}),role:appRole==='admin'?'admin':profile?.role,is_admin:true};
       }
     }
     // Ignore late profile responses from a previous account/session.
