@@ -21,6 +21,8 @@ create index if not exists developer_payment_requests_user_created
   on public.developer_payment_requests(user_id, created_at desc);
 create index if not exists developer_payment_requests_pending
   on public.developer_payment_requests(status, created_at desc);
+create unique index if not exists developer_payment_one_pending_per_user
+  on public.developer_payment_requests(user_id) where status = 'pending';
 
 alter table public.developer_payment_requests enable row level security;
 
