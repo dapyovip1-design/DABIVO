@@ -1592,8 +1592,31 @@ footer{margin-top:48px;padding:25px 0;border-top:1px solid var(--line);color:#87
    }catch(e){console.warn('Realtime refresh:',e.message)}
   },350);
  }
- function syncAdmin(){if(adminBtn)adminBtn.style.display=isAdmin()?'':'none'}syncAdmin();
+ async function syncAdmin(){
+  let allowed=isAdmin();
+  const currentUser=user();
+  if(!allowed&&currentUser&&sb()){
+   try{
+    const {data,error}=await sb().rpc('has_role',{required_role:'admin'});
+    if(!error&&data===true){
+     const state=auth();
+     state.profile={...(state.profile||{}),role:'admin',is_admin:true};
+     window.DABIVO_AUTH=state;
+     allowed=true;
+    }
+   }catch(e){console.warn('DABIVO admin role check:',e)}
+  }
+  if(adminBtn){
+   adminBtn.style.display=allowed?'inline-flex':'none';
+   adminBtn.hidden=!allowed;
+   adminBtn.setAttribute('aria-hidden',allowed?'false':'true');
+  }
+ }
+ syncAdmin();
  window.addEventListener('dabivo-auth-change',()=>{syncAdmin();startRealtime()});
+ // Use direct click properties so navigation handlers elsewhere cannot swallow these actions.
+ btn.onclick=(event)=>{event.preventDefault();event.stopPropagation();openPortal('dashboard')};
+ if(adminBtn)adminBtn.onclick=(event)=>{event.preventDefault();event.stopPropagation();openPortal('admin')};
  startRealtime();
 })();
 </script>
